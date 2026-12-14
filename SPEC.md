@@ -162,6 +162,7 @@ Do not implement Google OAuth, group management, study sessions, the model featu
 | AC-4 | `test_ac_4_listing` |
 | AC-5 | `test_ac_5_protected`, `test_ac_5_session_ends` |
 | AC-6, AC-9 | `test_ac_6_ac_9_owner`, `test_ac_6_upgrade` |
+| AC-4, AC-7, AC-13, AC-14 | `test_ac_4_group_id_range`, `test_ac_7_membership_references_user`, `test_ac_13_ac_14_finish_reason` (Exercise 5 regressions) |
 | AC-7, AC-8, AC-10, AC-11, AC-12 | `test_ac_7_ac_8_ac_10_ac_11_ac_12_membership` |
 | AC-11, AC-12 | `test_ac_11_ac_12_schedule_controls` |
 | AC-13, AC-14 | `test_ac_13_ac_14_partial_draft`, `test_ac_13_ac_14_configuration`, `test_ac_13_ac_14_draft`, `test_ac_13_ac_14_transport`, `test_ac_14_fallback` |

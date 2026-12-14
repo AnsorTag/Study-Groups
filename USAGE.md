@@ -10,5 +10,6 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | 2026-12-14 | Codex (Exercise 4) | unavailable | unavailable | | |
 | 2026-12-14 | Codex (Render verification) | unavailable | unavailable | | |
 | 2026-12-14 | Codex (UI and browser verification) | unavailable | unavailable | | |
+| 2026-12-14 | Codex (Exercise 5 local review) | unavailable | unavailable | | |
 
 These sessions did not expose token counts or credits, so no cost estimate is available.

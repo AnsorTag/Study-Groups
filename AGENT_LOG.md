@@ -60,3 +60,9 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Implementation — Added read-only membership, upcoming-session and account views. Kept existing authorization and write operations. Updated Jinja, CSS, JS and the UI evidence.
 - Browser findings — The draft page inherited its own URL on the save button. Checking the explicit generation action fixed the mistaken replacement prompt. Chromium verified registration, sign-in, joining, editing, AI timeout and retry, saving edits, upcoming links and sign-out using temporary data and a fake model.
 - Local tests — 75 passed, 100% service coverage across 172 statements and 50 branches, 98.54% overall. The revised UI has not been deployed.
+
+## 2026-12-14 · Exercise 5 local review
+
+- Reviewed HTTP and MCP boundaries, identity linking, database integrity, model handling and installed packages. No partner feedback was available. See REVIEW.md for evidence and outstanding work.
+- Recorded failing tests before fixes for SQLite foreign keys, Gemini completion status and group ID overflow. No changes to authentication, UI, CI, migrations or checkers.
+- Added npm wrappers for the existing Python coverage gates so checks/project.mjs measures app instead of its default src. Local results were 80 passed, 100% services including branches and 98.56% overall.
