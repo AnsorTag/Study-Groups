@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.integrations.google import ProviderError
 from app.repositories.database import healthy
 from app.services import google
-from app.schemas import Credentials, GroupDetails, SessionDetails
+from app.schemas import AgendaDraft, Credentials, GroupDetails, SessionDetails
 from app.services import groups as group_service
 from app.services import students
 
@@ -36,6 +36,8 @@ def auth_page(request: Request, error: str = "", status: int = 200):
 
 
 async def invalid_form(request: Request, exc: RequestValidationError):
+    if request.url.path.endswith("/agenda"):
+        return error_page(request, "Enter a topic and a duration of 1–1440 minutes to generate an agenda.", 422)
     if request.url.path.startswith("/groups"):
         return error_page(request, "Check the required fields, date and duration (1–1440 minutes).", 422)
     return auth_page(request, "Enter a valid email address and a password.", 422)
@@ -158,7 +160,8 @@ def schedule(db: Database, group_id: int, details: SessionForm, session: Token =
 
 
 @router.post("/groups/{group_id}/agenda")
-def draft(request: Request, db: Database, group_id: int, details: SessionForm, session: Token = None):
+def draft(request: Request, db: Database, group_id: int,
+          details: Annotated[AgendaDraft, Form()], session: Token = None):
     agenda, fallback = group_service.generate_agenda(
         db, session, group_id, details, request.app.state.model_client
     )

@@ -9,13 +9,14 @@
 
 {% macro schedule_form(group_id, details=none, agenda='') %}
 <form action="/groups/{{ group_id }}/sessions" method="post">
-  <label>Topic<input name="topic" maxlength="300" required value="{{ details.topic if details else '' }}"></label>
-  <label>Start (UTC)<input type="datetime-local" name="starts_at" required value="{{ details.starts_at.isoformat('T', 'minutes') if details else '' }}"></label>
+  <p>To generate an agenda, enter a topic and minutes. Add the start time and location when you’re ready to schedule.</p>
+  <label>Topic<input name="topic" pattern=".*\S.*" maxlength="300" required value="{{ details.topic if details else '' }}"></label>
   <label>Minutes<input type="number" name="duration" required min="1" max="1440" value="{{ details.duration if details else 60 }}"></label>
+  <label>Start (UTC)<input type="datetime-local" name="starts_at" required value="{{ details.starts_at if details else '' }}"></label>
   <label>Location<input name="location" required value="{{ details.location if details else '' }}"></label>
   <label>Agenda (optional)<textarea name="agenda" rows="5">{{ agenda }}</textarea></label>
-  <button>Schedule session</button>
+  <button type="submit">Schedule session</button>
   <small>Generating a suggestion sends the course, topic and duration to Google Gemini when configured. It replaces the draft.</small>
-  <button formaction="/groups/{{ group_id }}/agenda">Generate agenda suggestion</button>
+  <button type="submit" formnovalidate formaction="/groups/{{ group_id }}/agenda">Generate agenda suggestion</button>
 </form>
 {% endmacro %}

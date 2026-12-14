@@ -48,3 +48,34 @@ def test_ac_14_unconfigured_client(duration):
     assert fallback and agenda.activities[0].minutes == duration
     with pytest.raises(ValueError, match="Duration"):
         suggest(client, "Math", "Proofs", 0)
+
+
+@pytest.mark.parametrize("status", [200, 403, 429], ids=["AC-13 configured model", "AC-14 forbidden", "AC-14 quota"])
+def test_ac_13_ac_14_configuration(monkeypatch, caplog, status):
+    import json
+    import secrets
+
+    from app.integrations.model_client import configured_client
+
+    token = secrets.token_hex()
+    monkeypatch.setenv("GEMINI_API_KEY", token)
+    monkeypatch.setenv("GEMINI_MODEL", "models/example-model")
+    client = configured_client()
+
+    def respond(request):
+        assert str(request.url) == "https://generativelanguage.googleapis.com/v1beta/models/example-model:generateContent"
+        assert request.headers["x-goog-api-key"] == token
+        body = json.loads(request.content)
+        assert body["generationConfig"]["responseMimeType"] == "application/json"
+        parts = [{"thought": True, "text": "ignored"},
+                 {"text": '{"activities":[{"activity":"Discuss","minutes":30}]}'}]
+        return httpx.Response(status, json={"candidates": [{"content": {"parts": parts}}]})
+
+    client.transport = httpx.MockTransport(respond)
+    agenda, fallback = suggest(client, "Private course", "Private topic", 30)
+    assert fallback == (status != 200)
+    if fallback:
+        assert f"provider HTTP {status}" in caplog.text
+        assert token not in caplog.text and "Private" not in caplog.text
+    else:
+        assert agenda.editable_text() == "30 min — Discuss"

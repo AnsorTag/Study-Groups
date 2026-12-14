@@ -21,6 +21,9 @@
     <h2>{{ group.name }}</h2>
     <p>{{ group.description }}</p>
     <a href="/groups/{{ group.id }}">View group</a>
+    {% if group.viewer_is_owner %}
+    <a class="schedule-link" href="/groups/{{ group.id }}#schedule">Schedule a session</a>
+    {% endif %}
   </article>
   {% else %}
   <p>No study groups are available yet. Check back later for groups in your courses.</p>

@@ -1,10 +1,18 @@
 import json
+import logging
 import os
 import re
 from typing import Annotated
 
 import httpx
 from pydantic import BaseModel, Field, StrictInt, StringConstraints
+
+
+logger = logging.getLogger(__name__)
+
+
+class ConfigurationError(ValueError):
+    pass
 
 
 class Activity(BaseModel):
@@ -21,13 +29,13 @@ class Agenda(BaseModel):
 
 class GeminiClient:
     def __init__(self, key: str, model: str, transport: httpx.BaseTransport | None = None):
-        self.key = key
-        self.model = model
+        self.key = key.strip()
+        self.model = model.strip().removeprefix("models/")
         self.transport = transport
 
     def generate(self, course: str, topic: str, duration: int) -> str:
         if not self.key or not re.fullmatch(r"[a-zA-Z0-9._-]+", self.model):
-            raise ValueError("Agenda provider unavailable")
+            raise ConfigurationError("Agenda provider unavailable")
         prompt = (
             'Return JSON {"activities":[{"activity":"...", "minutes":1}]} '
             'with positive integer minutes totaling the requested duration. Study details: '
@@ -40,7 +48,8 @@ class GeminiClient:
                 "generationConfig": {"responseMimeType": "application/json"},
             })
             response.raise_for_status()
-            return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+            parts = response.json()["candidates"][0]["content"]["parts"]
+            return "".join(part["text"] for part in parts if not part.get("thought"))
 
 
 def suggest(client: GeminiClient, course: str, topic: str, duration: int) -> tuple[Agenda, bool]:
@@ -50,8 +59,18 @@ def suggest(client: GeminiClient, course: str, topic: str, duration: int) -> tup
         agenda = Agenda.model_validate_json(client.generate(course, topic, duration))
         if sum(step.minutes for step in agenda.activities) == duration:
             return agenda, False
-    except (httpx.HTTPError, TimeoutError, ValueError, LookupError, TypeError):
-        pass
+        reason = "invalid duration total"
+    except ConfigurationError:
+        reason = "missing key or invalid model configuration"
+    except httpx.HTTPStatusError as exc:
+        reason = f"provider HTTP {exc.response.status_code}"
+    except (TimeoutError, httpx.TimeoutException):
+        reason = "timeout"
+    except httpx.HTTPError:
+        reason = "network error"
+    except (ValueError, LookupError, TypeError, AttributeError):
+        reason = "invalid provider response"
+    logger.warning("Agenda fallback: %s", reason)
     fallback = Agenda(activities=[Activity(activity="Review and practice the topic", minutes=duration)])
     return fallback, True
 

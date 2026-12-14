@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import ForeignKey
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, query_expression, relationship
 
 
 class Base(DeclarativeBase):
@@ -39,6 +39,7 @@ class StudyGroup(Base):
     description: Mapped[str]
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"))
     course: Mapped[Course] = relationship()
+    viewer_is_owner: Mapped[bool] = query_expression()
 
 
 class Membership(Base):

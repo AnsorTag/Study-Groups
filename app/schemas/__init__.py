@@ -14,11 +14,20 @@ class GroupDetails(BaseModel):
     description: str
 
 
-class SessionDetails(BaseModel):
+class AgendaRequest(BaseModel):
     model_config = {"str_strip_whitespace": True}
 
     topic: str = Field(min_length=1, max_length=300)
-    starts_at: NaiveDatetime
     duration: int = Field(gt=0, le=1440)
+
+
+class AgendaDraft(AgendaRequest):
+    # Carry unfinished scheduling fields through the editable preview.
+    starts_at: str = ""
+    location: str = ""
+
+
+class SessionDetails(AgendaRequest):
+    starts_at: NaiveDatetime
     location: str = Field(min_length=1)
     agenda: str = ""

@@ -3,7 +3,7 @@
 {% block title %}Review agenda{% endblock %}
 {% block content %}
 <a href="/groups/{{ group_id }}">Back to group</a>
-<h1>Review your draft</h1>
-<p role="status">{{ 'Generation unavailable. A default agenda is shown.' if fallback else 'Gemini suggestion' }} Edit before scheduling. Nothing has been saved yet.</p>
+<h1>Review your agenda</h1>
+<p role="{{ 'alert' if fallback else 'status' }}">{{ 'Generation unavailable. A default agenda is shown. You can edit it or try again.' if fallback else 'Gemini suggestion' }} Review the editable agenda below. Nothing has been saved yet.</p>
 {{ schedule_form(group_id, details, agenda) }}
 {% endblock %}

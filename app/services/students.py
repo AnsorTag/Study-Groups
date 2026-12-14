@@ -65,5 +65,4 @@ def require_user(db: Session, token: str | None) -> int:
 
 
 def list_groups(db: Session, token: str | None) -> list[StudyGroup]:
-    require_user(db, token)
-    return students.groups(db)
+    return students.groups(db, require_user(db, token))

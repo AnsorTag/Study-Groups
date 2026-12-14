@@ -43,3 +43,9 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Went wrong — Committing the single-use state deletion expired the returned ORM object. Detaching it before commit fixed callback processing. Docker reassigned its temporary host port on restart, so the smoke check rediscovered the port.
 - Pending — Public URL, hosted CI, managed Neon, live Google and Gemini verification. No credentials were changed or cloud resources created.
 - Final checks — MCP 12/12, Exercise 2 32/32, Exercise 3 18/18 and Exercise 4 28/29. Only liveUrl was missing. Live HTTP probes have not run.
+
+## 2026-12-14 · Scheduling and agenda regression
+- Investigated the supplied Render URL read-only. Its public form uses /signin and /app.js, unlike this checkout's /login and /static/forms.js. Production identity and private configuration remain unconfirmed.
+- Reproduced a blocked draft submission in local Chromium with no model request when the date and location were empty. Added visible owner shortcuts and separated draft validation from saving.
+- Retested in local Chromium with synthetic accounts and mocked model success, timeout and quota failure. Confirmed draft editing, scheduling, and hidden member controls at mobile width. No live model calls or production writes.
+- Checks passed for 71 Python tests, 100% service coverage including branches, 98.50% overall, MCP 12/12, Exercise 2 32/32 and Exercise 3 18/18. Exercise 4 reached 28/29 pending confirmation of the correct deployment URL.

@@ -39,3 +39,6 @@ button:disabled { cursor: progress; }
 @media (max-width: 30rem) {
   section, article { padding: var(--gap); }
 }
+.schedule-link { background: var(--accent); color: white; border-radius: var(--small); }
+#schedule { scroll-margin-top: var(--gap); }
+[role=status], [role=alert] { padding: var(--gap); background: white; border-left: 4px solid currentColor; }

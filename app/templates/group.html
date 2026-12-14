@@ -10,9 +10,17 @@
   <p>You're {{ 'the owner' if member.is_owner else 'a member' }}.</p>
   {% if member.is_owner %}
     <details><summary>Edit group</summary>{{ group_form(group) }}</details>
-    <details><summary>Schedule a session</summary>{{ schedule_form(group.id) }}</details>
+    <a class="schedule-link" href="#schedule">Schedule a session</a>
+  {% else %}
+    <p>Only the group owner can schedule sessions.</p>
   {% endif %}
   {% include "session_list.html" %}
+  {% if member.is_owner %}
+    <article id="schedule">
+      <h2>Schedule a session</h2>
+      {{ schedule_form(group.id) }}
+    </article>
+  {% endif %}
 {% else %}
   <form method="post" action="/groups/{{ group.id }}/join"><button>Join group</button></form>
 {% endif %}

@@ -1,8 +1,16 @@
 document.addEventListener('submit', event => {
   const button = event.submitter;
   if (!button) return;
+  const generating = button.formAction.endsWith('/agenda');
+  if (generating) {
+    const {topic, duration} = button.form.elements;
+    if (!topic.reportValidity() || !duration.reportValidity()) {
+      event.preventDefault();
+      return;
+    }
+  }
   button.dataset.label = button.textContent;
-  button.textContent = button.formAction.endsWith('/agenda') ? 'Generating agenda…' : 'Please wait…';
+  button.textContent = generating ? 'Generating agenda…' : 'Please wait…';
   event.target.setAttribute('aria-busy', 'true');
 });
 

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.integrations.model_client import Agenda, GeminiClient, suggest
 from app.models import Membership, StudyGroup, StudySession
 from app.repositories import groups
-from app.schemas import GroupDetails, SessionDetails
+from app.schemas import AgendaRequest, GroupDetails, SessionDetails
 from app.services.students import require_user
 
 
@@ -69,7 +69,7 @@ def list_sessions(db: Session, token: str | None, group_id: int) -> list[StudySe
     return groups.sessions(db, group_id)
 
 
-def generate_agenda(db: Session, token: str | None, group_id: int, details: SessionDetails,
+def generate_agenda(db: Session, token: str | None, group_id: int, details: AgendaRequest,
                     client: GeminiClient) -> tuple[Agenda, bool]:
     item = require_owner(db, token, group_id)
     return suggest(client, item.course.name, details.topic, details.duration)

@@ -162,7 +162,8 @@ Do not implement Google OAuth, group management, study sessions, the model featu
 | AC-5 | `test_ac_5_protected`, `test_ac_5_session_ends` |
 | AC-6, AC-9 | `test_ac_6_ac_9_owner`, `test_ac_6_upgrade` |
 | AC-7, AC-8, AC-10, AC-11, AC-12 | `test_ac_7_ac_8_ac_10_ac_11_ac_12_membership` |
-| AC-13, AC-14 | `test_ac_13_ac_14_draft`, `test_ac_13_ac_14_transport`, `test_ac_14_fallback` |
+| AC-11, AC-12 | `test_ac_11_ac_12_schedule_controls` |
+| AC-13, AC-14 | `test_ac_13_ac_14_partial_draft`, `test_ac_13_ac_14_configuration`, `test_ac_13_ac_14_draft`, `test_ac_13_ac_14_transport`, `test_ac_14_fallback` |
 | AC-15 | `test_ac_15_google`, `test_ac_15_link`, `test_ac_15_reject`, `test_ac_15_wrong_account`, `test_ac_15_local_identity` (mocked Google responses). |
 | AC-16, AC-18 | `test_ac_16_ac_18_tools`, `test_ac_16_stdio` |
 | AC-17 | `test_ac_17_token` |
@@ -173,7 +174,7 @@ Slice 1 uses HTML forms. Registration redirects to sign-in. A protected request 
 
 Exercise 3 adds group creation, joining, editing, sessions and draft agendas. Group creation commits the owner membership together with the group. Seed groups remain ownerless and joinable. Only owners can edit, schedule or request an agenda. Members including owners can see sessions in chronological order. Session times are UTC. Durations range from 1 to 1440 minutes.
 
-Generating a draft is a separate action from scheduling. Suggestions must contain named activities with positive integer minutes totaling the requested duration. Missing configuration, provider errors or invalid output produce a labelled single-activity fallback. Owners can edit or replace the draft as free text before scheduling.
+Owners can open the schedule form from discovery or group details. Generating a draft needs only the topic and minutes. Start time and location are required to save the session. Suggestions must contain named activities with positive integer minutes totaling the requested duration. Missing configuration, provider errors or invalid output produce a labelled single-activity fallback. Owners can edit or replace the draft as free text before scheduling.
 
 MCP supports the three tools listed above with a valid login session in `MCP_TOKEN`.
 

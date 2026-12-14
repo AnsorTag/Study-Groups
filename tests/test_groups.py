@@ -175,3 +175,52 @@ def test_ac_5_anonymous_writes(client, endpoint):
         assert db.scalar(select(Membership)) is None
         assert db.scalar(select(StudySession)) is None
         assert db.get(StudyGroup, 1).name == "Query Club"
+
+
+@pytest.mark.parametrize("role", ["owner", "member"], ids=["AC-11 owner UI", "AC-12 member UI"])
+def test_ac_11_ac_12_schedule_controls(client, group, role):
+    if role == "member":
+        login(client, "member@example.org")
+        assert client.post(group + "/join").status_code == 200
+    listing = client.get("/groups").text
+    page = client.get(group).text
+    if role == "owner":
+        assert f'href="{group}#schedule"' in listing
+        assert '<article id="schedule">' in page
+        assert f'action="{group}/sessions" method="post"' in page
+        assert f'formnovalidate formaction="{group}/agenda"' in page
+        assert 'name="starts_at" required' in page and 'name="location" required' in page
+    else:
+        assert "#schedule" not in listing
+        assert "Only the group owner" in page
+        assert 'name="starts_at"' not in page
+        assert client.post(group + "/agenda", data={"topic": "Test", "duration": 30}).status_code == 403
+        client.app.state.model_client.generate.assert_not_called()
+
+
+@pytest.mark.parametrize("failure", [False, True], ids=["AC-13 draft before scheduling", "AC-14 draft timeout"])
+def test_ac_13_ac_14_partial_draft(client, group, failure):
+    generate = client.app.state.model_client.generate
+    if failure:
+        generate.side_effect = TimeoutError
+    else:
+        generate.return_value = '{"activities":[{"activity":"Compare proofs","minutes":45}]}'
+    payload = {"topic": "Induction", "duration": 45, "starts_at": "", "location": ""}
+    response = client.post(group + "/agenda", data=payload)
+    assert response.status_code == 200
+    generate.assert_called_once_with("Algebra", "Induction", 45)
+    expected = "Review and practice the topic" if failure else "Compare proofs"
+    assert f'45 min — {expected}</textarea>' in response.text
+    assert ('role="alert"' if failure else 'role="status"') in response.text
+    assert client.post(group + "/sessions", data=payload).status_code == 422
+    assert "Induction" not in client.get(group).text
+    for changes in ({"topic": " "}, {"duration": 0}):
+        invalid = client.post(group + "/agenda", data=payload | changes)
+        assert invalid.status_code == 422
+        assert "Enter a topic" in invalid.text
+    generate.assert_called_once()
+    complete = payload | {"starts_at": SESSION["starts_at"], "location": "Lab A"}
+    preview = client.post(group + "/agenda", data=complete)
+    assert 'value="Lab A"' in preview.text and 'value="2030-01-02T10:00"' in preview.text
+    saved = client.post(group + "/sessions", data=complete | {"agenda": "Edited agenda"})
+    assert saved.status_code == 200 and "Edited agenda" in saved.text
