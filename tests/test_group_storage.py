@@ -1,12 +1,13 @@
 from datetime import datetime
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, inspect, select
 from sqlalchemy.orm import Session
 
 from app.models import Base, Course, LoginSession, StudyGroup, StudySession, User
 from app.repositories import groups
 from app.repositories.database import initialize
+from app.repositories.migrations import v000_initial
 from app.schemas import GroupDetails
 
 
@@ -50,3 +51,24 @@ def test_ac_6_ac_7_ac_8_ac_9_ac_11_storage(tmp_path, title):
         session, = groups.sessions(db, group_id)
         assert session.topic == title
     engine.dispose()
+
+
+@pytest.mark.parametrize("email", ["student@example.org"], ids=["AC-1 baseline preserves user"])
+def test_ac_1_baseline(tmp_path, email):
+    engine = create_engine(f"sqlite:///{tmp_path}/baseline.db")
+    try:
+        v000_initial.upgrade(engine)
+        assert set(inspect(engine).get_table_names()) == {
+            "users", "login_sessions", "courses", "study_groups"
+        }
+        with Session(engine) as db:
+            db.add(User(email=email, password_hash="unused"))
+            db.commit()
+        initialize(engine)
+        initialize(engine)
+        assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
+        with Session(engine) as db:
+            assert db.scalars(select(User.email)).all() == [email]
+            assert len(db.scalars(select(StudyGroup)).all()) == 2
+    finally:
+        engine.dispose()

@@ -5,7 +5,7 @@ Checked on 14 December 2026 in local headless Chromium with Playwright, syntheti
 ## Layout and typography
 
 - [x] **One spacing scale and one type scale.**
-  - How I checked: Inspected the shared rules in `app/static/style.css`. Components use the small, gap and pad spacing variables, system text and common heading sizes.
+  - How I checked: Inspected the shared rules in `app/static/style.css`. Components use shared spacing variables from --xs to --xxl, system text and common heading sizes.
 - [x] **Responsive at 380, 768 and 1280 pixels.**
   - How I checked: At all three widths, Chromium reported document width equal to viewport width and no visible control extending past the right edge on the registration, login, discovery, account, group, creation and draft pages.
 - [x] **Stable page loading.**
@@ -71,3 +71,20 @@ These local screenshots use fictional accounts and courses. The previous capture
 ![Owner view after scheduling](evidence/new-owner.png)
 ![Mobile My Groups](evidence/new-mobile.png)
 ![Mobile scheduling](evidence/new-mobile-schedule.png)
+
+## Final keyboard and state verification · 14 December 2026
+
+Playwright drove headless Chromium against local Uvicorn, temporary SQLite accounts and a fake model. Each width (380, 768 and 1280 CSS pixels) passed 23 page and state checkpoints. The main flow used Tab, Enter and typing, including the native start date and time fields. The test opened the standalone sessions and missing-group URLs directly. No external sign-in or model request was made.
+
+| Screen | Observations |
+| --- | --- |
+| Registration and login | Blank forms, account creation confirmation, incorrect password and successful login |
+| Account | Unlinked account details, rejected password and recovery through navigation |
+| My Groups and Discover | First-use prompt, joined group without meetings, upcoming meeting link, available groups and exhausted discovery list |
+| Group details | Member view, owner with empty schedule, keyboard expansion of Edit Group, saved edit and missing-group error |
+| Scheduling and draft | Loading text recorded on submit, simulated timeout, editable fallback, confirmed retry, successful suggestion and saved manual changes |
+| Sessions and sign-out | Saved meeting details on the group and standalone list, followed by return to sign-in |
+
+The browser reported no horizontal document overflow, out-of-bounds controls or JavaScript errors. Python applied the WCAG relative luminance formula to computed text and background colours, including controls and status messages. The lowest sampled ratio was 5.77:1. The native date/time input originally lost its outer focus outline on internal segments. The shared outline now also applies on focus within that input. Computed outline checks passed on the repeated keyboard runs.
+
+Form submissions use shared busy feedback. Read-only navigation uses browser loading indicators. This exercise sampled applicable states and did not simulate every possible server failure or test a screen reader.

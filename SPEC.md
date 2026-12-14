@@ -40,7 +40,9 @@ Study groups.
 ## The model feature
 
 - Model: Google Gemini, text-to-text generation, accessed through a configurable model client.
-- Input: The course name, study topic and planned session duration.
+- Choice: A short text draft lets the owner turn a topic into timed activities and edit them before saving. Gemini supports JSON responses, so the app can validate each activity and check the total against the session length. Hosting inference at Google avoids running a model on the small Render instance. The trade-offs are external processing, latency, quotas and possible usage charges.
+- Data sent to Google: When an owner requests a draft with a configured client, the server sends a fixed instruction about activities and minutes, the group’s course name, the submitted topic and the duration in minutes. The request asks for JSON, selects the configured model in the URL and authenticates with the server API key in a header. Course and topic are free text, so any personal details typed there are also sent.
+- The app does not include separate fields for the group name, description, member identities, email, login credentials, cookies, meeting time, location or existing agenda. Saving a session does not call Gemini. Without an API key the app uses the local fallback without sending a request.
 - Output: A structured, editable study agenda with suggested activities and time allocations.
 - When it fails: On timeout, rate limiting, malformed output or invalid time allocations, generate a deterministic default agenda. Users can also enter or edit agendas manually.
 
@@ -102,7 +104,7 @@ Users and study groups have a many-to-many relationship through Membership.
 
 For a join, `POST /groups/{group_id}/join` calls `web.join_group`. The MCP server dispatches the same operation through `app.services.tools.call`. Both reach `app.services.groups.join_group`, which resolves the login through `students.require_user`, checks that the group exists and calls `app.repositories.groups.join`. The membership primary key protects against concurrent duplicate joins. A duplicate becomes HTTP 409 or an MCP tool error.
 
-HTTP uses a request-scoped database session. MCP opens a session for each tool invocation and converts the service result to JSON before closing it. The web interface uses HTML form posts and redirects for writes. Only the web startup initializes the shared database. The additive v001 and v002 migrations use SQLAlchemy table creation with existence checks. They do not support column alterations or downgrades.
+HTTP uses a request-scoped database session. MCP opens a session for each tool invocation and converts the service result to JSON before closing it. The web interface uses HTML form posts and redirects for writes. Only the web startup initializes the shared database. The numbered migrations run in order with SQLAlchemy existence checks. v000 creates the original user, login session, course and group tables, v001 adds memberships and study sessions, and v002 adds Google identities and OAuth flows. They do not support column alterations or downgrades.
 
 ## Acceptance criteria
 
@@ -156,7 +158,7 @@ Do not implement Google OAuth, group management, study sessions, the model featu
 
 | Criterion | Test |
 | --- | --- |
-| AC-1 | `test_ac_1_register`, `test_ac_1_invalid` |
+| AC-1 | `test_ac_1_baseline`, `test_ac_1_register`, `test_ac_1_invalid` |
 | AC-2 | `test_ac_2_duplicate` |
 | AC-3 | `test_ac_3_rejected` |
 | AC-4 | `test_ac_4_listing` |

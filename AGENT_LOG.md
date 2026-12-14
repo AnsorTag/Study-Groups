@@ -70,3 +70,9 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 ## 2026-12-14 · R4 installer update
 
 - Upgraded approved pip version from 25.0.1 to 26.3.1 locally and in the Docker build. Rechecked both environments against PyPI, ran both coverage gates and MCP, and verified a local image health response. Results and scope are in REVIEW.md.
+
+## 2026-12-14 · Final compliance corrections
+
+- Moved initial table creation to v000 without changing v001 or v002. Added a SQLite baseline regression and compared all rows across repeat startup in temporary PostgreSQL 16.
+- Explained the Gemini choice and request contents in SPEC.md. Verified 23 browser checkpoints at three widths and corrected the native date/time focus outline. See docs/UI.md for scope.
+- Local runs passed 81 Python tests, 100% service coverage including branches, 98.57% overall coverage and 12 MCP checks. No production deployment or change to peer review, historical CI evidence or personal defence notes.

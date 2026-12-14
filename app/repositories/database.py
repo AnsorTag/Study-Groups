@@ -5,8 +5,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models import Base, Course, LoginSession, StudyGroup, User
-from app.repositories.migrations import v001_groups, v002_google
+from app.models import Course, StudyGroup, User
+from app.repositories.migrations import v000_initial, v001_groups, v002_google
 
 
 def production() -> bool:
@@ -51,9 +51,7 @@ def initialize(engine: Engine) -> None:
 
 
 def _initialize(engine: Engine) -> None:
-    Base.metadata.create_all(engine, tables=[
-        model.__table__ for model in (User, LoginSession, Course, StudyGroup)
-    ])
+    v000_initial.upgrade(engine)
     v001_groups.upgrade(engine)
     v002_google.upgrade(engine)
     with Session(engine) as db:

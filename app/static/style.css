@@ -49,7 +49,7 @@ button, .primary { color: white; background: var(--teal); }
 button:hover, .primary:hover { color: white; background: var(--deep); }
 .outline { color: var(--teal); background: white; border-color: #94b5b3; }
 .outline:hover { background: var(--mint); color: var(--deep); border-color: var(--teal); }
-:focus-visible { outline: 3px solid #1662ce; outline-offset: 3px; }
+:focus-visible, input[type="datetime-local"]:focus-within { outline: 3px solid #1662ce; outline-offset: 3px; }
 .skip { position: absolute; top: -10rem; padding: var(--md); background: white; z-index: 1; }
 .skip:focus { top: var(--sm); left: var(--sm); }
 .icon { width: 1.15em; height: 1.15em; flex: none; }

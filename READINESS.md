@@ -52,7 +52,9 @@ The deployment owner reported that the core production workflows passed after co
 
 ## Failure behaviour and migrations
 
-Web startup serializes PostgreSQL initialization with a transaction-scoped advisory lock. It creates missing base tables, runs additive migrations v001 and v002, then seeds only if there are no study groups. No existing rows are rewritten. The migrations check table existence and cannot repair incompatible column definitions. For rollback, revert the image while retaining additive tables. Recover damaged data from a verified backup. A new Neon database does not import local SQLite data automatically.
+Web startup serializes PostgreSQL initialization with a transaction-scoped advisory lock. It runs baseline migration v000 for missing base tables, followed by additive migrations v001 and v002, then seeds only if there are no study groups. No existing rows are rewritten. The migrations check table existence and cannot repair incompatible column definitions. For rollback, revert the image while retaining additive tables. Recover damaged data from a verified backup. A new Neon database does not import local SQLite data automatically.
+
+**Baseline verification** — On a disposable PostgreSQL 16 instance, initialization created all eight tables. After inserting sample user, membership, Google identity and study session records, two further initializations left the row snapshots identical. SQLite tests also cover an existing pre-migration schema. No production database was accessed for these tests.
 
 Database startup failure prevents service readiness. A query failure on `/health` returns 503. Check the Render logs, TLS settings and database availability before retrying. Google denial, expired state or invalid signatures return a sign-in error. An existing address needs explicit linking. Local passwords remain usable during Google outages.
 
