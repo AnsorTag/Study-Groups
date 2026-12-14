@@ -1,6 +1,6 @@
 import os
 
-from sqlalchemy import Engine, create_engine, select, text
+from sqlalchemy import Engine, create_engine, event, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -24,7 +24,12 @@ def database_engine(database_url: str | None = None) -> Engine:
     if url.drivername == "postgresql+psycopg":
         options = dict(pool_size=3, max_overflow=2, pool_timeout=5,
                        connect_args={"connect_timeout": 8, "prepare_threshold": None})
-    return create_engine(url, pool_pre_ping=True, hide_parameters=True, **options)
+    engine = create_engine(url, pool_pre_ping=True, hide_parameters=True, **options)
+    if engine.dialect.name == "sqlite":
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, _record):
+            connection.execute("PRAGMA foreign_keys=ON")
+    return engine
 
 
 def healthy(db: Session) -> bool:
