@@ -48,7 +48,10 @@ class GeminiClient:
                 "generationConfig": {"responseMimeType": "application/json"},
             })
             response.raise_for_status()
-            parts = response.json()["candidates"][0]["content"]["parts"]
+            candidate = response.json()["candidates"][0]
+            if candidate.get("finishReason", "STOP") != "STOP":
+                raise ValueError("Incomplete agenda")
+            parts = candidate["content"]["parts"]
             return "".join(part["text"] for part in parts if not part.get("thought"))
 
 
