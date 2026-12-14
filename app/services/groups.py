@@ -30,6 +30,8 @@ def create_group(db: Session, token: str | None, details: GroupDetails) -> Study
 
 
 def lookup(db: Session, group_id: int) -> StudyGroup:
+    if not 1 <= group_id <= 2147483647:
+        raise UnknownGroup("Group not found.")
     item = groups.group(db, group_id)
     if item is None:
         raise UnknownGroup("Group not found.")
