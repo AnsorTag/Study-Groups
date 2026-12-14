@@ -21,3 +21,19 @@ def test_ac_7_membership_references_user(tmp_path, user_id):
                 db.commit()
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize("reason", ["MAX_TOKENS", "SAFETY", "STOP"],
+                         ids=["AC-14 incomplete", "AC-14 blocked", "AC-13 complete"])
+def test_ac_13_ac_14_finish_reason(reason):
+    def respond(request):
+        text = json.dumps({"activities": [{"activity": "Read notes", "minutes": 15}]})
+        return httpx.Response(200, json={"candidates": [
+            {"finishReason": reason, "content": {"parts": [{"text": text}]}}
+        ]})
+
+    client = GeminiClient("fake", "mock", httpx.MockTransport(respond))
+    agenda, fallback = suggest(client, "Math", "Proofs", 15)
+    assert fallback == (reason != "STOP")
+    expected = "Review and practice the topic" if fallback else "Read notes"
+    assert agenda.editable_text() == f"15 min — {expected}"
