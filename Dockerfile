@@ -3,6 +3,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 APP_ENV=production PORT=10000
 WORKDIR /srv
 COPY requirements.txt .
 RUN sed '/^pytest/d' requirements.txt > /tmp/runtime.txt \
+    && python -m pip install --no-cache-dir --upgrade pip==26.3.1 \
     && python -m pip install --no-cache-dir -r /tmp/runtime.txt \
     && useradd --system --uid 10001 --no-create-home study
 COPY app/ app/

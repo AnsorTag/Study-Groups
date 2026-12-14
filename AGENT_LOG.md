@@ -66,3 +66,7 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Reviewed HTTP and MCP boundaries, identity linking, database integrity, model handling and installed packages. No partner feedback was available. See REVIEW.md for evidence and outstanding work.
 - Recorded failing tests before fixes for SQLite foreign keys, Gemini completion status and group ID overflow. No changes to authentication, UI, CI, migrations or checkers.
 - Added npm wrappers for the existing Python coverage gates so checks/project.mjs measures app instead of its default src. Local results were 80 passed, 100% services including branches and 98.56% overall.
+
+## 2026-12-14 · R4 installer update
+
+- Upgraded approved pip version from 25.0.1 to 26.3.1 locally and in the Docker build. Rechecked both environments against PyPI, ran both coverage gates and MCP, and verified a local image health response. Results and scope are in REVIEW.md.
