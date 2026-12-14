@@ -254,3 +254,8 @@ def test_ac_12_upcoming(client, group, path):
     assert page.index("Revision 2090") < page.index("Revision 2095")
     assert group + "#session-" in page
     assert "Revision" not in client.get("/groups?view=discover").text
+
+
+@pytest.mark.parametrize("group_id", [2**63], ids=["AC-4 out-of-range group"])
+def test_ac_4_group_id_range(client, group, group_id):
+    assert client.get(f"/groups/{group_id}").status_code == 404
