@@ -4,6 +4,15 @@
 {% block actions %}<form method="post" action="/logout"><button>Sign out</button></form>{% endblock %}
 {% block content %}
 <h1>Discover groups</h1>
+{% if request.app.state.google.enabled %}
+<details><summary>Link Google account</summary>
+  <p>Confirm your local password and choose the Google account with the same verified email.</p>
+  <form method="post" action="/auth/google/link">
+    <label>Current password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Link Google account</button>
+  </form>
+</details>
+{% endif %}
 <details><summary>Create a study group</summary>{{ group_form() }}</details>
 <div>
   {% for group in groups %}

@@ -19,7 +19,13 @@ jobs:
       # package.json wraps the Python MCP server, covered by the mcp job.
       - name: Docker image builds
         if: hashFiles('Dockerfile') != ''
-        run: docker build -t ci-check .
+        run: |
+          docker build -t ci-check .
+          docker run --rm -d --name ci-app -p 127.0.0.1:10000:10000 \
+            -e APP_ENV=development -e DATABASE_URL=sqlite:////tmp/ci.db ci-check
+          trap 'docker stop ci-app' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 2 --retry-all-errors \
+            --fail --silent --show-error http://127.0.0.1:10000/health
 
   coverage:
     runs-on: ubuntu-latest

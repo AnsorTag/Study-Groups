@@ -47,7 +47,7 @@ Study groups.
 ## Auth
 
 - Local: Registration and sign-in using email and password. Passwords are securely hashed.
-- Provider: Google OAuth.
+- Provider: Google OAuth authorization code flow with PKCE and OpenID Connect. POST /auth/google starts sign-in. POST /auth/google/link requires an active local session and password confirmation. GET /auth/google/callback consumes a browser-bound challenge valid for ten minutes.
 - Linking: A verified Google account may be associated with an existing local account using the same verified email address through a secure account-linking flow. Duplicate accounts must not be created.
 
 ## MCP tools
@@ -91,7 +91,7 @@ Implemented structure
 
 Core entities:
 
-- User
+- User, LoginSession, GoogleIdentity and OAuthFlow
 - Course
 - StudyGroup
 - Membership
@@ -101,7 +101,7 @@ Users and study groups have a many-to-many relationship through Membership.
 
 For a join, `POST /groups/{group_id}/join` calls `web.join_group`. The MCP server dispatches the same operation through `app.services.tools.call`. Both reach `app.services.groups.join_group`, which resolves the login through `students.require_user`, checks that the group exists and calls `app.repositories.groups.join`. The membership primary key protects against concurrent duplicate joins. A duplicate becomes HTTP 409 or an MCP tool error.
 
-HTTP uses a request-scoped database session. MCP opens a session for each tool invocation and converts the service result to JSON before closing it. The web interface uses HTML form posts and redirects for writes. Only the web startup initializes the shared database. The additive v001 migration uses SQLAlchemy table creation with existence checks. It does not support column alterations or downgrades.
+HTTP uses a request-scoped database session. MCP opens a session for each tool invocation and converts the service result to JSON before closing it. The web interface uses HTML form posts and redirects for writes. Only the web startup initializes the shared database. The additive v001 and v002 migrations use SQLAlchemy table creation with existence checks. They do not support column alterations or downgrades.
 
 ## Acceptance criteria
 
@@ -163,7 +163,7 @@ Do not implement Google OAuth, group management, study sessions, the model featu
 | AC-6, AC-9 | `test_ac_6_ac_9_owner`, `test_ac_6_upgrade` |
 | AC-7, AC-8, AC-10, AC-11, AC-12 | `test_ac_7_ac_8_ac_10_ac_11_ac_12_membership` |
 | AC-13, AC-14 | `test_ac_13_ac_14_draft`, `test_ac_13_ac_14_transport`, `test_ac_14_fallback` |
-| AC-15 | Deferred to Exercise 4. `test_ac_15_local_identity` checks only local duplicate and forged identity safeguards. Google login and linking remain untested. |
+| AC-15 | `test_ac_15_google`, `test_ac_15_link`, `test_ac_15_reject`, `test_ac_15_wrong_account`, `test_ac_15_local_identity` (mocked Google responses). |
 | AC-16, AC-18 | `test_ac_16_ac_18_tools`, `test_ac_16_stdio` |
 | AC-17 | `test_ac_17_token` |
 
@@ -175,4 +175,8 @@ Exercise 3 adds group creation, joining, editing, sessions and draft agendas. Gr
 
 Generating a draft is a separate action from scheduling. Suggestions must contain named activities with positive integer minutes totaling the requested duration. Missing configuration, provider errors or invalid output produce a labelled single-activity fallback. Owners can edit or replace the draft as free text before scheduling.
 
-MCP supports the three tools listed above with a valid login session in `MCP_TOKEN`. Google OAuth and secure linking are reserved for Exercise 4.
+MCP supports the three tools listed above with a valid login session in `MCP_TOKEN`.
+
+Exercise 4 verifies the Google signature, issuer, audience, timestamps, nonce and verified email. A first Google login can create a user with a random, inaccessible local password hash. A known subject signs in to its existing user. A matching local email requires explicit linking from the groups page with the same session and address. The unique Google subject and user ID prevent replacing links. Google credentials and tokens are never stored in the database.
+
+Docker serves the web application and /health on PORT. Production requires PostgreSQL over TLS and an HTTPS public origin. Local PostgreSQL, mocked OAuth and browser evidence are described in [READINESS.md](READINESS.md). Hosted verification remains pending.

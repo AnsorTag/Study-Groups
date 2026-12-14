@@ -7,5 +7,6 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | 2026-12-13 | Codex (Slice 1) | unavailable | unavailable | | |
 | 2026-12-14 | Codex (CI and Exercise 3) | unavailable | unavailable | | |
 | 2026-12-14 | Codex (Exercise 3 integration) | unavailable | unavailable | | |
+| 2026-12-14 | Codex (Exercise 4) | unavailable | unavailable | | |
 
 These sessions did not expose token counts or credits, so no cost estimate is available.

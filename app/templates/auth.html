@@ -13,5 +13,8 @@
   </form>
   {% if register %}<a href="/login">Sign in instead</a>
   {% else %}<a href="/register">Create an account</a>{% endif %}
+  {% if request.app.state.google.enabled %}
+  <form method="post" action="/auth/google"><button>Continue with Google</button></form>
+  {% endif %}
 </section>
 {% endblock %}

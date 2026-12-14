@@ -1,4 +1,6 @@
 :root {
+  --title: 2rem;
+  --heading: 1.5rem;
   --small: .5rem;
   --gap: 1rem;
   --pad: 2rem;
@@ -12,8 +14,8 @@
 body { margin: auto; max-width: 60rem; padding: var(--gap); overflow-wrap: anywhere; }
 header { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
 strong, a { color: var(--accent); }
-h1 { font-size: var(--pad); margin: var(--pad) 0 var(--gap); }
-h2 { font-size: 1.5rem; margin: var(--small) 0; }
+h1 { font-size: var(--title); margin: var(--pad) 0 var(--gap); }
+h2 { font-size: var(--heading); margin: var(--small) 0; }
 section, article { background: white; padding: var(--pad); border-radius: var(--gap); }
 section { max-width: 26rem; margin: var(--pad) auto; }
 section h1, p { margin-top: 0; }
@@ -27,6 +29,13 @@ a { display: block; text-align: center; margin-top: var(--gap); }
 [role=alert] { color: #a32025; }
 details, article { margin-bottom: var(--gap); }
 details { padding: var(--gap); background: white; border-radius: var(--small); }
-summary { cursor: pointer; min-height: 44px; color: var(--accent); font-weight: bold; }
-textarea { display: block; width: 100%; padding: var(--small); font: inherit; }
+summary { display: list-item; cursor: pointer; min-height: 44px; color: var(--accent); font-weight: bold; }
+textarea { min-height: 44px; display: block; width: 100%; padding: var(--small); font: inherit; }
 .agenda { white-space: pre-wrap; }
+form, label, input, textarea, button, article { min-width: 0; max-width: 100%; }
+input, textarea { display: block; }
+small { font-size: .875rem; }
+button:disabled { cursor: progress; }
+@media (max-width: 30rem) {
+  section, article { padding: var(--gap); }
+}

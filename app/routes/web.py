@@ -2,10 +2,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Form, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, PlainTextResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+from app.integrations.google import ProviderError
+from app.repositories.database import healthy
+from app.services import google
 from app.schemas import Credentials, GroupDetails, SessionDetails
 from app.services import groups as group_service
 from app.services import students
@@ -66,9 +69,13 @@ def login(request: Request, db: Database, credentials: Login):
         token = students.sign_in(db, credentials)
     except students.AuthenticationRequired:
         return auth_page(request, "Incorrect email or password.", 401)
+    return signed_in(request, token)
+
+
+def signed_in(request: Request, token: str):
     response = RedirectResponse("/groups", 303)
     response.set_cookie("session", token, httponly=True, samesite="lax",
-                        secure=request.url.scheme == "https", max_age=students.SESSION_SECONDS)
+                        secure=request.app.state.production or request.url.scheme == "https", max_age=students.SESSION_SECONDS)
     return response
 
 
@@ -159,3 +166,49 @@ def draft(request: Request, db: Database, group_id: int, details: SessionForm, s
         "group_id": group_id, "details": details, "agenda": agenda.editable_text(),
         "fallback": fallback,
     }, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/health", response_class=PlainTextResponse)
+def health(db: Database):
+    return PlainTextResponse("ok") if healthy(db) else PlainTextResponse("unavailable", 503)
+
+
+def authorize(request: Request, db: Session, token=None, password=None):
+    try:
+        url, verifier = google.start(db, request.app.state.google, token, password)
+    except students.AuthenticationRequired:
+        return error_page(request, "Check your password and sign in again.", 401)
+    except ProviderError:
+        return auth_page(request, "Google sign-in is unavailable. Use email and password.", 503)
+    response = RedirectResponse(url, 303)
+    response.set_cookie("oauth_flow", verifier, max_age=google.FLOW_SECONDS,
+                        path="/auth/google/callback", httponly=True, samesite="lax",
+                        secure=request.app.state.production or request.url.scheme == "https")
+    return response
+
+
+@router.post("/auth/google")
+def google_login(request: Request, db: Database):
+    return authorize(request, db)
+
+
+@router.post("/auth/google/link")
+def google_link(request: Request, db: Database, password: Annotated[str, Form()], session: Token = None):
+    return authorize(request, db, session, password)
+
+
+@router.get("/auth/google/callback")
+def google_callback(request: Request, db: Database, session: Token = None,
+                    oauth_flow: Annotated[str, Cookie()] = "", code: str = "", state: str = "",
+                    error: str = ""):
+    try:
+        token = google.finish(db, request.app.state.google, state, oauth_flow,
+                              "" if error else code, session)
+        response = signed_in(request, token)
+    except google.LinkRequired:
+        response = auth_page(request, "Sign in with your password, then choose Link Google account. "
+                                      "A different Google account cannot replace an existing link.", 409)
+    except (students.AuthenticationRequired, ProviderError):
+        response = auth_page(request, "Google sign-in failed or expired. Please try again.", 401)
+    response.delete_cookie("oauth_flow", path="/auth/google/callback")
+    return response

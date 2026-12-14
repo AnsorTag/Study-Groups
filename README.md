@@ -86,3 +86,7 @@ Register and sign in at http://localhost:8000. Create a group to get owner contr
 Generating an agenda is optional. The application uses a local fallback without a key. Configure GEMINI_API_KEY and optionally GEMINI_MODEL in the server environment to enable Gemini. Generating sends the course, topic and duration with an eight-second HTTP timeout. Review the draft before scheduling. See [MCP instructions](mcp-server/README.md) for tool authentication.
 
 Use the commands in [AGENTS.md](AGENTS.md) for tests and coverage. Run `npm test` for MCP conformance and `node checks/ex2.mjs` and `node checks/ex3.mjs` for coursework checks. The Exercise 3 checker runs the npm script, so run Python tests separately.
+
+## Exercise 4
+
+See [deployment and readiness](READINESS.md) for Google Cloud, Neon, Render, Docker checks and remaining live verification. Use `make coverage` for both CI thresholds. For local Google login, register the localhost callback documented there and export the client configuration in the process environment. Existing local users sign in with their password and choose **Link Google account** on the groups page.

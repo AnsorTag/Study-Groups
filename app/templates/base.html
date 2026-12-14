@@ -9,10 +9,6 @@
 <body>
   <header><strong>Study Groups</strong>{% block actions %}{% endblock %}</header>
   <main>{% block content %}{% endblock %}</main>
-  <script>
-    document.addEventListener('submit', event => {
-      if (event.submitter) event.submitter.textContent = 'Please wait…';
-    });
-  </script>
+  <script src="/static/forms.js" defer></script>
 </body>
 </html>

@@ -57,4 +57,4 @@ def suggest(client: GeminiClient, course: str, topic: str, duration: int) -> tup
 
 
 def configured_client() -> GeminiClient:
-    return GeminiClient(os.getenv("GEMINI_API_KEY", ""), os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
+    return GeminiClient(os.getenv("GEMINI_API_KEY", ""), os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"))

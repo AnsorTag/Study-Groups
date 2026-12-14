@@ -42,9 +42,13 @@ def sign_in(db: Session, credentials: Credentials) -> str:
         hasher.verify(user.password_hash, credentials.password.get_secret_value())
     except VerifyMismatchError:
         raise AuthenticationRequired from None
+    return issue_session(db, user.id)
+
+
+def issue_session(db: Session, user_id: int) -> str:
     token = secrets.token_urlsafe(32)
     students.save_session(db, LoginSession(
-        digest=digest(token), user_id=user.id, expires_at=int(time.time()) + SESSION_SECONDS
+        digest=digest(token), user_id=user_id, expires_at=int(time.time()) + SESSION_SECONDS
     ))
     return token
 

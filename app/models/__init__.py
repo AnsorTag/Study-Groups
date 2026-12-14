@@ -59,3 +59,18 @@ class StudySession(Base):
     duration: Mapped[int]
     location: Mapped[str]
     agenda: Mapped[str] = mapped_column(default="")
+
+
+class GoogleIdentity(Base):
+    __tablename__ = "google_identities"
+
+    subject: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+
+
+class OAuthFlow(Base):
+    __tablename__ = "oauth_flows"
+
+    state: Mapped[str] = mapped_column(primary_key=True)
+    expires_at: Mapped[int]
+    link_session: Mapped[str | None]

@@ -15,6 +15,9 @@ See `SPEC.md` for goals, non-goals and acceptance criteria.
 - Test: `python -m pytest`
 - Service coverage: `python -m pytest --cov=app/services --cov-branch --cov-report=term-missing --cov-fail-under=100`
 - Overall coverage: `python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80`
+- Both gates: `make coverage`
+- Docker: `docker build -t study-groups .`
+- Readiness: `node checks/ex4.mjs` (needs a verified liveUrl to pass)
 - MCP server: `npm run --silent mcp`
 
 Keep these commands synchronized with the implementation.
@@ -50,6 +53,12 @@ Layer locations:
 A route handler reads the request and turns a result into a status code. A service holds the rules and knows nothing about HTTP or MCP. Only the data layer performs database queries.
 
 An MCP tool must never bypass the service layer.
+
+## Authentication and deployment
+
+- Google code exchange and ID token validation live in `app/integrations/google.py`. Linking rules live in `app/services/google.py`. Never link by email alone.
+- Tests use a mock HTTP transport and temporary signing keys. No real credentials are needed.
+- Startup runs additive migrations under `app/repositories/migrations/`. See `READINESS.md` for Render, Neon and provider configuration. Use the actual verified origin for course.json.
 
 ## The model feature
 

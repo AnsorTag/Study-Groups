@@ -35,3 +35,11 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Correction — The checker missed a package-level service import. The MCP dispatcher now imports the service function directly. The original protocol handler and lecture tools remain in place.
 - Scope — The AC-15 local test checks that client-supplied identity claims cannot bypass local authentication. OAuth sign-in and linking remain outstanding.
 - Verification — 38 Python tests passed. Services covered 107 statements and 22 branches with no misses. Overall coverage was 99.29%. MCP conformance passed 12/12, Exercise 2 passed 32/32 and Exercise 3 passed 18/18. SQLite and fake Gemini responses were used.
+
+## 2026-12-14 · Exercise 4
+- Goal — Implement AC-15, prepare Neon and Render, test Docker and collect readiness evidence. No Exercise 5 work.
+- Delegated — Codex implemented browser-bound Google authorization with PKCE, signed ID-token validation, explicit password-confirmed linking, v002, production settings, health checks and UI feedback.
+- Checkpoints — 64 Python tests passed with 100% service coverage including 50 branches and 98.60% overall. The non-root image started with disposable SQLite and with local TLS PostgreSQL 16. Restart retained the account and seed groups. Playwright captured eight screenshots using fake model responses.
+- Went wrong — Committing the single-use state deletion expired the returned ORM object. Detaching it before commit fixed callback processing. Docker reassigned its temporary host port on restart, so the smoke check rediscovered the port.
+- Pending — Public URL, hosted CI, managed Neon, live Google and Gemini verification. No credentials were changed or cloud resources created.
+- Final checks — MCP 12/12, Exercise 2 32/32, Exercise 3 18/18 and Exercise 4 28/29. Only liveUrl was missing. Live HTTP probes have not run.
