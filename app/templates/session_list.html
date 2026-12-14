@@ -1,10 +1,20 @@
-<h2>Study sessions</h2>
-{% for item in sessions %}
-<article>
+{% macro entry(item) %}
+<article class="session" id="session-{{ item.id }}">
+  <time datetime="{{ item.starts_at.isoformat() }}Z">{{ item.starts_at.strftime('%a, %d %b %Y · %H:%M') }} UTC</time>
   <h3>{{ item.topic }}</h3>
-  <p>{{ item.starts_at.strftime('%Y-%m-%d %H:%M') }} UTC · {{ item.duration }} min · {{ item.location }}</p>
-  <p class="agenda">{{ item.agenda }}</p>
+  <p>{{ item.duration }} min · {{ item.location }}</p>
+  {% if item.agenda %}<p class="agenda">{{ item.agenda }}</p>{% endif %}
 </article>
+{% endmacro %}
+<h2>Upcoming sessions</h2>
+{% for item in sessions if item.starts_at >= now %}
+  {{ entry(item) }}
 {% else %}
-<p>No sessions scheduled yet. Check back after the owner schedules a session.</p>
+  <p class="empty">No upcoming sessions. {{ 'Use Schedule Session to set the next date.' if member and member.is_owner else 'Check back when the owner schedules a session.' }}</p>
 {% endfor %}
+{% set past = sessions | selectattr('starts_at', 'lt', now) | list %}
+{% if past %}
+<details><summary>Past sessions ({{ past | length }})</summary>
+  {% for item in past | reverse %}{{ entry(item) }}{% endfor %}
+</details>
+{% endif %}

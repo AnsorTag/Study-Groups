@@ -1,0 +1,12 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+{% if name == 'book' %}<path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/><path d="M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>
+{% elif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>
+{% elif name == 'user' %}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>
+{% elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{% elif name == 'back' %}<path d="M20 12H4m7-7-7 7 7 7"/>
+{% elif name == 'edit' %}<path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/>
+{% elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% endif %}
+</svg>
+{%- endmacro %}

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -55,3 +57,11 @@ def schedule(db: Session, item: StudySession) -> None:
 def sessions(db: Session, group_id: int) -> list[StudySession]:
     query = select(StudySession).where(StudySession.group_id == group_id)
     return list(db.scalars(query.order_by(StudySession.starts_at)))
+
+
+def upcoming(db: Session, user_id: int, now: datetime) -> list[StudySession]:
+    query = (select(StudySession)
+             .join(Membership, Membership.group_id == StudySession.group_id)
+             .where(Membership.user_id == user_id, StudySession.starts_at >= now)
+             .order_by(StudySession.starts_at, StudySession.id))
+    return list(db.scalars(query))

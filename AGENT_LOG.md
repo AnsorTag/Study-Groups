@@ -49,3 +49,14 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Reproduced a blocked draft submission in local Chromium with no model request when the date and location were empty. Added visible owner shortcuts and separated draft validation from saving.
 - Retested in local Chromium with synthetic accounts and mocked model success, timeout and quota failure. Confirmed draft editing, scheduling, and hidden member controls at mobile width. No live model calls or production writes.
 - Checks passed for 71 Python tests, 100% service coverage including branches, 98.50% overall, MCP 12/12, Exercise 2 32/32 and Exercise 3 18/18. Exercise 4 reached 28/29 pending confirmation of the correct deployment URL.
+
+## 2026-12-14 · Corrected Render origin and readiness verification
+- Updated the production origin in the manifest and documentation to https://study-groups-7iu5.onrender.com. The owner reported that PUBLIC_BASE_URL had pointed to a different application.
+- Verified health and sign-in HTML over HTTPS. Anonymous group requests returned 401. Public CSS and JavaScript matched 7b64bbc rather than the scheduling update in 2164dfa. The backend revision was not determined.
+- Local tests passed 71/71, service coverage 100% including all 50 branches, overall coverage 98.50%, MCP 12/12 and Exercises 2, 3 and 4 respectively 32/32, 18/18 and 34/34. No checker or deployment changes.
+
+## 2026-12-14 · UI and browser verification
+- Goal — Improve navigation, discovery, session planning and account linking without changing permissions.
+- Implementation — Added read-only membership, upcoming-session and account views. Kept existing authorization and write operations. Updated Jinja, CSS, JS and the UI evidence.
+- Browser findings — The draft page inherited its own URL on the save button. Checking the explicit generation action fixed the mistaken replacement prompt. Chromium verified registration, sign-in, joining, editing, AI timeout and retry, saving edits, upcoming links and sign-out using temporary data and a fake model.
+- Local tests — 75 passed, 100% service coverage across 172 statements and 50 branches, 98.54% overall. The revised UI has not been deployed.

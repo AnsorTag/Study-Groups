@@ -1,32 +1,76 @@
 {% extends "base.html" %}
 {% from "forms.html" import group_form %}
-{% block title %}Discover groups{% endblock %}
-{% block actions %}<form method="post" action="/logout"><button>Sign out</button></form>{% endblock %}
-{% block content %}
-<h1>Discover groups</h1>
-{% if request.app.state.google.enabled %}
-<details><summary>Link Google account</summary>
-  <p>Confirm your local password and choose the Google account with the same verified email.</p>
-  <form method="post" action="/auth/google/link">
-    <label>Current password<input type="password" name="password" autocomplete="current-password" required></label>
-    <button>Link Google account</button>
-  </form>
-</details>
-{% endif %}
-<details><summary>Create a study group</summary>{{ group_form() }}</details>
-<div>
-  {% for group in groups %}
-  <article>
-    <strong>{{ group.course.name }}</strong>
-    <h2>{{ group.name }}</h2>
-    <p>{{ group.description }}</p>
-    <a href="/groups/{{ group.id }}">View group</a>
+{% set creating = request.query_params.get('view') == 'create' %}
+{% set active = 'discover' if discover else 'mine' %}
+{% set heading = 'Create Group' if creating else 'Discover Groups' if discover else 'My Groups' %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% macro group_rows(items) %}
+<ul class="group-list">
+  {% for group in items %}
+  <li class="row">
+    <div class="group-copy">
+      <span class="course">{{ group.course.name }}</span>
+      <h2><a href="/groups/{{ group.id }}">{{ group.name }}</a>
+        {% if group.viewer_is_member %}<span class="badge {{ 'owner' if group.viewer_is_owner }}">{{ 'Owner' if group.viewer_is_owner else 'Member' }}</span>{% endif %}
+      </h2>
+      <p>{{ group.description }}</p>
+    </div>
     {% if group.viewer_is_owner %}
-    <a class="schedule-link" href="/groups/{{ group.id }}#schedule">Schedule a session</a>
+      <a class="outline" href="/groups/{{ group.id }}#schedule">{{ icon('calendar') }}Schedule Session</a>
+    {% elif group.viewer_is_member %}
+      <a class="outline" href="/groups/{{ group.id }}">View sessions</a>
+    {% else %}
+      <form method="post" action="/groups/{{ group.id }}/join"><button class="outline" aria-label="Join Group: {{ group.name }}">{{ icon('plus') }}Join Group</button></form>
     {% endif %}
-  </article>
-  {% else %}
-  <p>No study groups are available yet. Check back later for groups in your courses.</p>
+  </li>
   {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+{% if creating %}
+<section class="narrow">
+  <a href="/groups" class="back">{{ icon('back') }}My Groups</a>
+  <h1>Create Group</h1>
+  <p>As owner, you can edit the group and schedule sessions.</p>
+  {{ group_form() }}
+</section>
+{% else %}
+<div class="page-title">
+  <h1>{{ heading }}</h1>
+  <a class="primary" href="/groups?view=create">{{ icon('plus') }}Create Group</a>
 </div>
+{% if discover %}
+  <p>Join a group to see its sessions in My Groups.</p>
+  {% if available %}{{ group_rows(available) }}
+  {% else %}<section class="empty"><h2>No new groups to join</h2><p>Start a group for your course or check back later.</p><a href="/groups">Go to My Groups</a></section>{% endif %}
+{% elif not mine %}
+  <section class="empty"><h2>You haven’t joined a group yet</h2><p>Join a group below or create your own. Upcoming sessions will appear here.</p></section>
+  <h2>Discover Groups</h2>
+  {% if available %}{{ group_rows(available) }}{% else %}<p>No groups yet. Create the first one for your course.</p>{% endif %}
+{% else %}
+  <div class="overview">
+    <section aria-label="Groups you own or joined">
+      {{ group_rows(mine.values()) }}
+      <a class="back" href="/groups?view=discover">Discover more groups →</a>
+    </section>
+    <aside aria-labelledby="upcoming">
+      <h2 id="upcoming">{{ icon('calendar') }}Upcoming sessions</h2>
+      {% for item in upcoming %}
+      <a class="event" href="/groups/{{ item.group_id }}#session-{{ item.id }}">
+        <time datetime="{{ item.starts_at.isoformat() }}Z">{{ item.starts_at.strftime('%b') }}<b>{{ item.starts_at.strftime('%d') }}</b></time>
+        <span><strong>{{ item.topic }}</strong>{{ mine[item.group_id].name }}
+          <small>{{ item.starts_at.strftime('%a, %H:%M') }} UTC · {{ item.duration }} min</small>
+          <small>{{ item.location }}</small>
+        </span>
+      </a>
+      {% else %}
+        <p>No upcoming sessions. Your groups’ next study dates will appear here.</p>
+        {% if mine.values() | selectattr('viewer_is_owner') | list %}<p>Choose Schedule Session beside a group you own.</p>{% endif %}
+      {% endfor %}
+    </aside>
+  </div>
+{% endif %}
+{% endif %}
 {% endblock %}

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
+{% set active = 'mine' %}
 {% block title %}Study sessions{% endblock %}
 {% block content %}
-<a href="/groups/{{ group_id }}">Back to group</a>
+<a class="back" href="/groups/{{ group_id }}">{{ icon('back') }}Back to group</a>
+<h1>Study sessions</h1>
 {% include "session_list.html" %}
 {% endblock %}

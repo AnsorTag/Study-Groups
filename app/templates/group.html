@@ -1,27 +1,42 @@
 {% extends "base.html" %}
 {% from "forms.html" import group_form, schedule_form %}
+{% set active = 'mine' if member else 'discover' %}
 {% block title %}{{ group.name }}{% endblock %}
-{% block actions %}<a href="/groups">All groups</a>{% endblock %}
 {% block content %}
-<h1>{{ group.name }}</h1>
-<strong>{{ group.course.name }}</strong>
+<a class="back" href="{{ '/groups' if member else '/groups?view=discover' }}">{{ icon('back') }}{{ 'My Groups' if member else 'Discover Groups' }}</a>
+<div class="page-title">
+  <div>
+    <span class="course">{{ group.course.name }}</span>
+    <h1>{{ group.name }}</h1>
+  </div>
+  {% if member and member.is_owner %}
+    <a class="primary" href="#schedule">{{ icon('calendar') }}Schedule Session</a>
+  {% elif not member %}
+    <form method="post" action="/groups/{{ group.id }}/join"><button>{{ icon('plus') }}Join Group</button></form>
+  {% endif %}
+</div>
 <p>{{ group.description }}</p>
 {% if member %}
-  <p>You're {{ 'the owner' if member.is_owner else 'a member' }}.</p>
+  <div class="role-line">
+    <span class="badge {{ 'owner' if member.is_owner }}">You're {{ 'the owner' if member.is_owner else 'a member' }}</span>
+    {% if not member.is_owner %}<small>Only the group owner can schedule sessions.</small>{% endif %}
+  </div>
   {% if member.is_owner %}
-    <details><summary>Edit group</summary>{{ group_form(group) }}</details>
-    <a class="schedule-link" href="#schedule">Schedule a session</a>
-  {% else %}
-    <p>Only the group owner can schedule sessions.</p>
+    <details class="edit">
+      <summary>{{ icon('edit') }}Edit Group</summary>
+      {{ group_form(group) }}
+    </details>
   {% endif %}
-  {% include "session_list.html" %}
-  {% if member.is_owner %}
+  <div class="{{ 'overview owner-layout' if member.is_owner }}">
+    <section>{% include "session_list.html" %}</section>
+    {% if member.is_owner %}
     <article id="schedule">
-      <h2>Schedule a session</h2>
+      <h2>Schedule Session</h2>
       {{ schedule_form(group.id) }}
     </article>
-  {% endif %}
+    {% endif %}
+  </div>
 {% else %}
-  <form method="post" action="/groups/{{ group.id }}/join"><button>Join group</button></form>
+  <p class="empty">Join this group to see its schedule, locations and agendas.</p>
 {% endif %}
 {% endblock %}

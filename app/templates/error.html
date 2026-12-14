@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Unable to complete request{% endblock %}
 {% block content %}
-<p role="alert">{{ error }}</p>
-<a href="/groups">Return to groups</a>
+<section class="narrow">
+  <h1>Unable to complete request</h1>
+  <p role="alert">{{ error }}</p>
+  <a class="back" href="/groups">{{ icon('back') }}Return to My Groups</a>
+</section>
 {% endblock %}

@@ -1,3 +1,4 @@
+{% from "icons.html" import icon %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,10 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · Study Groups</title>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/forms.js" defer></script>
 </head>
 <body>
-  <header><strong>Study Groups</strong>{% block actions %}{% endblock %}</header>
-  <main>{% block content %}{% endblock %}</main>
-  <script src="/static/forms.js" defer></script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/">{{ icon('book') }}Study Groups</a>
+    {% if not public %}
+    <nav aria-label="Main">
+      <a href="/groups" {% if active == 'mine' %}aria-current="page"{% endif %}>My Groups</a>
+      <a href="/groups?view=discover" {% if active == 'discover' %}aria-current="page"{% endif %}>Discover Groups</a>
+    </nav>
+    <div class="utility">
+      <a href="/account" {% if active == 'account' %}aria-current="page"{% endif %}>{{ icon('user') }}Account</a>
+      <form method="post" action="/logout"><button>Sign out</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">{% block content %}{% endblock %}</main>
 </body>
 </html>

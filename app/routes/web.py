@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Form, Request
@@ -96,8 +97,21 @@ def groups(request: Request, db: Database, session: Token = None):
         items = students.list_groups(db, session)
     except students.AuthenticationRequired:
         return auth_page(request, "Sign in to view study groups.", 401)
-    return templates.TemplateResponse(request, "groups.html", {"groups": items},
-                                      headers={"Cache-Control": "no-store"})
+    discover = request.query_params.get("view") == "discover"
+    mine = {item.id: item for item in items if item.viewer_is_member}
+    return templates.TemplateResponse(request, "groups.html", {
+        "discover": discover, "mine": mine,
+        "available": [item for item in items if not item.viewer_is_member],
+        "upcoming": group_service.upcoming(db, session) if mine and not discover else [],
+    })
+
+
+@router.get("/account")
+def account(request: Request, db: Database, session: Token = None):
+    email, connected = students.account_info(db, session)
+    return templates.TemplateResponse(request, "account.html", {
+        "email": email, "connected": connected,
+    })
 
 
 def error_page(request: Request, message: str, status: int):
@@ -130,6 +144,7 @@ def group_page(request: Request, db: Database, group_id: int, session: Token = N
     sessions = group_service.list_sessions(db, session, group_id) if member else []
     return templates.TemplateResponse(request, "group.html", {
         "group": item, "member": member, "sessions": sessions,
+        "now": datetime.now(UTC).replace(tzinfo=None),
     }, headers={"Cache-Control": "no-store"})
 
 
@@ -149,7 +164,7 @@ def edit_group(db: Database, group_id: int, details: GroupForm, session: Token =
 def list_sessions(request: Request, db: Database, group_id: int, session: Token = None):
     items = group_service.list_sessions(db, session, group_id)
     return templates.TemplateResponse(request, "sessions.html", {
-        "sessions": items, "group_id": group_id,
+        "sessions": items, "group_id": group_id, "now": datetime.now(UTC).replace(tzinfo=None),
     }, headers={"Cache-Control": "no-store"})
 
 
@@ -209,7 +224,7 @@ def google_callback(request: Request, db: Database, session: Token = None,
                               "" if error else code, session)
         response = signed_in(request, token)
     except google.LinkRequired:
-        response = auth_page(request, "Sign in with your password, then choose Link Google account. "
+        response = auth_page(request, "Sign in with your password, then open Account and choose Link Google account. "
                                       "A different Google account cannot replace an existing link.", 409)
     except (students.AuthenticationRequired, ProviderError):
         response = auth_page(request, "Google sign-in failed or expired. Please try again.", 401)

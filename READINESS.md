@@ -2,21 +2,38 @@
 
 ## Live URL and verification
 
-No public deployment has been verified. `course.json` deliberately leaves `liveUrl` empty. No cloud resources were created. Local checks used real Docker and temporary PostgreSQL, mocked Google and Gemini, and local Chromium.
+[Study Groups](https://study-groups-7iu5.onrender.com) · [Health probe](https://study-groups-7iu5.onrender.com/health)
 
-Local verification passed 64 Python tests, 100% service coverage including 50 branches, 98.60% overall coverage, 12/12 MCP checks, 32/32 Exercise 2 checks and 18/18 Exercise 3 checks. Exercise 4 passed 28/29 checks. The missing public URL prevented the live probes from running.
+The deployment owner identified the earlier issue as an incorrect `PUBLIC_BASE_URL` pointing to another application. Set both Render’s `PUBLIC_BASE_URL` and `course.json` → `liveUrl` to `https://study-groups-7iu5.onrender.com` without a trailing slash. FastAPI uses this origin for host and form origin checks and the Google callback. The previous hostname’s responses do not describe this deployment.
 
-### Deployment steps
+### Verified results
 
-1. After review, make this revision available in the GitHub repository connected to Render. Check that the push workflow passes. No changes were pushed during this work.
-2. In [Neon](https://neon.com/docs/connect/connect-from-any-app), select a free project, region near the web service, target branch, database and owner role. For existing data, make a restore point or backup first. Choose **Connect**, disable pooling for this small deployment and copy the PostgreSQL URI privately. Keep channel binding if supplied. For the Docker image, use [verified TLS](https://neon.com/docs/connect/connect-securely) by setting the URI query parameters `sslmode=verify-full&sslrootcert=system`. Keep the hostname and percent-encoded credentials intact. Never paste the URI into Git, chat or a screenshot.
-3. In [Render](https://render.com/docs/blueprint-spec), select **New → Blueprint**, connect the repository and select the reviewed branch with `render.yaml`. Confirm one free Docker web service, no paid resources, and supply `DATABASE_URL` privately. Stop if a paid plan is required. Apply the blueprint. Auto-deploy is off. For manual setup use **New → Web Service**, Docker runtime, repository root, free instance, health path `/health`, and the same environment variables. Leave the start command unset. Render supplies [the public origin](https://render.com/docs/environment-variables) and [port](https://render.com/docs/web-services).
-4. Open the assigned HTTPS hostname. Confirm `/health` responds with HTTP 200 and `ok`, and `/` redirects to the sign-in page. Copy the exact HTTPS origin without a trailing slash. If using a custom domain, use it consistently for the health check host, OAuth and PUBLIC_BASE_URL.
-5. In [Google Cloud](https://developers.google.com/identity/openid-connect/openid-connect), select the project. In **Google Auth Platform → Branding** enter the app name, support email and developer contact. In **Audience**, choose External and Testing and add the test accounts if applicable. Under **Data Access** use only OpenID and email. In **Clients → Create client → Web application**, add the authorized redirect URI `https://YOUR-SERVICE.onrender.com/auth/google/callback` substituting the actual host. For local testing optionally register `http://localhost:8000/auth/google/callback` on a separate development client. No JavaScript origin is required for this server flow.
-6. In Render **Environment**, set `PUBLIC_BASE_URL` to that exact origin and add both Google credentials as private values. Optionally add an authorized Gemini key with appropriate budget controls. Save and deploy. Test local sign-in, explicit linking, sign-out and Google sign-in using the same account. Verify ownership survives. Cancel a Google attempt and confirm no new session. Check with a second account that private sessions remain inaccessible.
-7. Enter the verified HTTPS origin in `course.json` as `liveUrl`. Run `node checks/ex4.mjs` to exercise the live health and HTML probes. Repeat after any hostname change. Use Render's manual deploy for subsequent revisions.
+| Scope | Observation |
+| --- | --- |
+| Public HTTPS | GET `/health` returned HTTP 200 and plain text `ok`. GET `/` reached `/login` with HTTP 200 and forms for local and Google sign-in. |
+| Anonymous access | GET `/groups` without cookies returned HTTP 401. |
+| Local regression suite | `python -m pytest -q` passed 75 tests. `make coverage` passed both gates with all 172 service statements and 50 branches covered and 98.54% overall line coverage. |
+| Coursework | Exercise 2 passed 32/32, Exercise 3 passed 18/18 and Exercise 4 passed 34/34 including live health and HTML probes. All three ran without URL overrides. |
+| Local MCP | `node mcp-server/check.mjs -- npm run --silent mcp` passed 12/12 protocol checks. The Python suite separately exercised the study group tools. |
 
-**How I checked** — Built the Dockerfile and ran the image as UID 10001, including a non-default port. Verified the CI startup command with disposable SQLite, then tested production mode against local PostgreSQL 16 over TLS. Health, registration, login and protected listing worked. After restarting the web container health returned 200, with one account and two seeded groups retained. The local certificate test used `sslmode=require`. Neon certificate verification, Google consent, Render routing and hosted CI remain unverified.
+**How I checked** — Read-only HTTPS requests and the local suite on the UI changes based on revision `2164dfa`. The requests did not sign in, modify production data or contact Gemini. Local tests used isolated databases and mocked provider responses.
+
+### Production scope
+
+The deployment owner reported that the core production workflows passed after correcting the origin. This report does not establish a separate test result for each provider failure mode. The interface changes below were tested locally.
+
+**Earlier release comparison** — During the previous verification, both public assets, `/static/forms.js` and `/static/style.css`, matched revision `7b64bbc` byte for byte and differed from `2164dfa`. I repeated both requests with a fresh query string and a no-cache header. These files identify the assets served during the check, not the backend revision. Check the Render deploy history for `2164dfa` or a later revision containing the scheduling fix. Repeat the owner and member flows on that deployment.
+
+### Deployment configuration and verification
+
+1. In the existing [Render service](https://render.com/docs/web-services), check the deployed revision, Docker runtime, `PORT` binding and health check path `/health`. The repository blueprint disables automatic deploys. Confirm the selected revision after manual deployment.
+2. Keep the [Neon connection string](https://neon.com/docs/connect/connect-from-any-app) private in `DATABASE_URL`. Back up existing data before upgrades. For [certificate and hostname verification](https://neon.com/docs/connect/connect-securely) use `sslmode=verify-full&sslrootcert=system` in the Docker image. Preserve the hostname, encoded credentials and channel binding if supplied.
+3. In [Google Auth Platform](https://developers.google.com/identity/openid-connect/openid-connect), check the web client’s authorized redirect URI is exactly `https://study-groups-7iu5.onrender.com/auth/google/callback`. Keep both Google credentials private. Local testing uses a separate `http://localhost:8000/auth/google/callback` redirect.
+4. After a deploy, run `node checks/ex4.mjs` without a URL override. Test sign-in, explicit linking, session visibility with a second account, agenda generation and editing separately. The public probes do not cover those actions.
+
+### Local deployment evidence
+
+**How I checked** — Built the Dockerfile and ran the image as UID 10001, including a non-default port. Verified the CI startup command with disposable SQLite, then tested production mode against local PostgreSQL 16 over TLS. Health, registration, login and protected listing worked. After restarting the web container health returned 200, with one account and two seeded groups retained. The local certificate test used `sslmode=require`. This local run did not exercise managed Neon or hosted CI.
 
 ## Environment variables
 
@@ -25,7 +42,7 @@ Local verification passed 64 Python tests, 100% service coverage including 50 br
 | APP_ENV | Docker defaults to production. Render also sets RENDER=true. Local development defaults to SQLite. |
 | DATABASE_URL | Private PostgreSQL URI for web and separately configured MCP process. Production rejects SQLite and missing TLS. Local default is sqlite:///study.db. |
 | PORT | Docker defaults to 10000 and honours Render's value. Local Uvicorn command uses 8000. |
-| PUBLIC_BASE_URL | HTTPS origin in production. Defaults to RENDER_EXTERNAL_URL on Render and http://localhost:8000 locally. |
+| PUBLIC_BASE_URL | Use `https://study-groups-7iu5.onrender.com` in production. Defaults to RENDER_EXTERNAL_URL on Render and http://localhost:8000 locally. |
 | GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | Google web client pair. Buttons are hidden until both are present. |
 | GEMINI_API_KEY | Optional private provider key. Missing key selects a local fallback. |
 | GEMINI_MODEL | Defaults to gemini-3.5-flash-lite. |
@@ -43,9 +60,9 @@ Database startup failure prevents service readiness. A query failure on `/health
 
 ## Four states of the session screen
 
-The [empty group](docs/evidence/empty.png) explains when sessions appear. [Generation in progress](docs/evidence/loading.png) changes the submit label. A [provider failure](docs/evidence/fallback.png) leaves a draft for manual editing. The [saved session](docs/evidence/scheduled.png) shows the edits.
+The [empty group](docs/evidence/new-owner-empty.png) explains when sessions appear. [Generation in progress](docs/evidence/new-loading.png) changes the submit label. A [provider failure](docs/evidence/new-fallback.png) leaves a draft for manual editing. The [saved session](docs/evidence/new-owner.png) shows the edits.
 
-**How I checked** — Used Playwright with synthetic accounts, a delayed fake timeout and a fake valid response. See [the UI checklist](docs/UI.md) for measurements and screenshot conditions.
+**How I checked** — The screenshots show the revised local UI with synthetic accounts, a delayed fake timeout and a fake valid response. A subsequent local Chromium regression run verified that owners can draft with topic and duration alone, that scheduling still requires time and location, and that members have no scheduling controls. See [the UI checklist](docs/UI.md) for measurements and screenshot conditions.
 
 ## Request waterfall
 
@@ -55,11 +72,11 @@ The [empty group](docs/evidence/empty.png) explains when sessions appear. [Gener
 
 **How I checked** — Tests verified local Argon2 authentication, callback state and browser binding, one-time consumption, cancellation, expired or forged tokens, audience, issuer, nonce, verified email and subject ownership. Linking requires a current session plus fresh password and matching Google email. A duplicate sign-in never silently links. The callback rotates a linked session. The database enforces unique Google subject and user ID. Only the identity mapping persists, with no Google access or refresh tokens.
 
-Production uses HTTPS-only Secure, HttpOnly, SameSite=Lax session cookies, an exact POST Origin check, trusted hosts and HSTS. Uvicorn access logging is disabled in Docker to avoid logging callback query strings. PostgreSQL smoke tests verified rejection without the correct origin, the cookie flag and successful authenticated listing. Hosted edge logs and HTTPS still need inspection.
+Production uses HTTPS-only Secure, HttpOnly, SameSite=Lax session cookies, an exact POST Origin check, trusted hosts and HSTS. Uvicorn access logging is disabled in Docker to avoid logging callback query strings. PostgreSQL smoke tests verified rejection without the correct origin, the cookie flag and successful authenticated listing. The public HTTPS login response included HSTS, X-Frame-Options DENY, nosniff and Cache-Control no-store. Hosted edge logs and authenticated cookie issuance were not inspected.
 
 ## Known gaps ranked by risk
 
-1. High — No live hostname, managed database restore test or provider round trip. Complete the deployment checks above before inviting students.
+1. High — Confirm the deployed revision and repeat authenticated scheduling and agenda checks before relying on the local fixes. Managed database restoration and failover have not been exercised. Verify backups and rehearse a restore before relying on recovery.
 2. High — No per-account throttling or self-service identity recovery. Restrict access to a coursework test audience until abuse controls and a recovery process exist.
 3. Medium — A copied MCP token carries the same permissions as its web session. Use a dedicated test login, protect the process environment and sign out to revoke it.
 4. Medium — Only local Chromium was measured. Check mobile Safari, a screen reader, real cold starts and the custom-domain health check before broader use.

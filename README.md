@@ -32,20 +32,18 @@ The course setup page explains accounts, sign-in, free limits and what to do if 
 | `.env.example` | Every environment variable your app needs, with placeholder values |
 | `course.json` | How to start your MCP server, and where your deployment answers |
 
-## Fill in `course.json` first
+## Project configuration
 
-Two facts about your copy that nobody can work out by reading the code:
+[Open Study Groups](https://study-groups-7iu5.onrender.com). The coursework checks read these settings from `course.json`.
 
 ```json
 {
   "mcp": "npm run mcp",
-  "liveUrl": "https://webdev-121220001.onrender.com"
+  "liveUrl": "https://study-groups-7iu5.onrender.com"
 }
 ```
 
-`mcp` is the command that starts your MCP server, which the Exercise 1 check runs, so
-add an `mcp` script to `package.json` and leave the default alone. `liveUrl` is filled
-in at Exercise 4. The self-checks read both.
+Keep `liveUrl` and Render’s `PUBLIC_BASE_URL` equal to `https://study-groups-7iu5.onrender.com` without a trailing slash. The Google web client callback is `https://study-groups-7iu5.onrender.com/auth/google/callback`.
 
 ## Check yourself before you hand in
 
@@ -55,7 +53,7 @@ Each exercise ships a self-check you run from the repository root:
 node mcp-server/check.mjs -- npm run --silent mcp   # exercise 1
 node checks/ex2.mjs                                       # exercise 2
 node checks/ex3.mjs                                       # exercise 3
-node checks/ex4.mjs https://your-app.onrender.com         # exercise 4, URL optional
+node checks/ex4.mjs                                       # exercise 4, uses liveUrl
 node checks/ex5.mjs                                       # exercise 5
 node checks/project.mjs                                   # the night before the defence
 ```
@@ -81,7 +79,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Register and sign in at http://localhost:8000. Create a group to get owner controls. Open it to schedule a session in UTC. Use a second account to join and see the session. The seeded groups are available for discovery and joining.
+Register and sign in at http://localhost:8000. Use **Create Group** to become an owner. Choose **Schedule Session** in **My Groups**. Times are in UTC. Use **Discover Groups** from another account to join and see the session. The seeded groups are available for discovery and joining.
 
 Generating an agenda is optional. The application uses a local fallback without a key. Configure GEMINI_API_KEY and optionally GEMINI_MODEL in the server environment to enable Gemini. Generating sends the course, topic and duration with an eight-second HTTP timeout. Review the draft before scheduling. See [MCP instructions](mcp-server/README.md) for tool authentication.
 
@@ -89,4 +87,4 @@ Use the commands in [AGENTS.md](AGENTS.md) for tests and coverage. Run `npm test
 
 ## Exercise 4
 
-See [deployment and readiness](READINESS.md) for Google Cloud, Neon, Render, Docker checks and remaining live verification. Use `make coverage` for both CI thresholds. For local Google login, register the localhost callback documented there and export the client configuration in the process environment. Existing local users sign in with their password and choose **Link Google account** on the groups page.
+See [deployment and readiness](READINESS.md) for Google Cloud, Neon, Render, Docker checks and remaining live verification. Use `make coverage` for both CI thresholds. For local Google login, register the localhost callback documented there and export the client configuration in the process environment. Existing local users sign in with their password and choose **Account → Link Google account**.

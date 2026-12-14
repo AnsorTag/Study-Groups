@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
 from app.integrations.model_client import Agenda, GeminiClient, suggest
@@ -73,3 +75,7 @@ def generate_agenda(db: Session, token: str | None, group_id: int, details: Agen
                     client: GeminiClient) -> tuple[Agenda, bool]:
     item = require_owner(db, token, group_id)
     return suggest(client, item.course.name, details.topic, details.duration)
+
+
+def upcoming(db: Session, token: str | None) -> list[StudySession]:
+    return groups.upcoming(db, require_user(db, token), datetime.now(UTC).replace(tzinfo=None))

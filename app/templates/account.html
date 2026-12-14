@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set active = 'account' %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Account</h1>
+  <p>Signed in as <strong>{{ email }}</strong></p>
+  <h2>Sign-in methods</h2>
+  <section class="row">
+    <h3>Google <span class="badge {{ 'owner' if connected }}">{{ 'Connected' if connected else 'Not linked' }}</span></h3>
+    {% if connected %}
+      <p>You can use Google to access these groups. If you linked a password account, your existing password still works.</p>
+    {% else %}
+      <p>You sign in with your email and password. Link Google to use either method for the same groups and sessions.</p>
+    {% endif %}
+    {% if not request.app.state.google.enabled %}
+      <p role="alert">Google sign-in is unavailable on this site right now.</p>
+    {% elif not connected %}
+      <form class="stack" method="post" action="/auth/google/link">
+        <label>Current password<input type="password" name="password" autocomplete="current-password" required></label>
+        <small>Confirm your password, then select the Google account with the verified email {{ email }}.</small>
+        <button>Link Google account</button>
+      </form>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

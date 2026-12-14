@@ -219,3 +219,20 @@ def test_upgrade_preserves_existing_login(tmp_path):
         assert db.scalar(select(GoogleIdentity)) is None
         assert len(students.list_groups(db, token)) == 2
     engine.dispose()
+
+
+@pytest.mark.parametrize("path", ["/account"], ids=["AC-15 connected sign-in methods"])
+def test_ac_15_account_page(browser, path):
+    assert browser.get(path).status_code == 401
+    account = local(browser)
+    page = browser.get(path)
+    assert EMAIL in page.text and "Link Google account" in page.text
+    assert 'action="/auth/google/link"' in page.text
+    params = start(browser, account["password"])
+    assert browser.get(CALLBACK, params=params).status_code == 303
+    linked = browser.get(path)
+    assert "Connected" in linked.text and EMAIL in linked.text
+    assert 'action="/auth/google/link"' not in linked.text
+    assert account["password"] not in linked.text
+    browser.post("/logout")
+    assert EMAIL not in browser.get(path).text

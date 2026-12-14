@@ -224,3 +224,33 @@ def test_ac_13_ac_14_partial_draft(client, group, failure):
     assert 'value="Lab A"' in preview.text and 'value="2030-01-02T10:00"' in preview.text
     saved = client.post(group + "/sessions", data=complete | {"agenda": "Edited agenda"})
     assert saved.status_code == 200 and "Edited agenda" in saved.text
+
+
+@pytest.mark.parametrize("view", ["mine", "discover"], ids=["AC-4 my groups", "AC-7 discover"])
+def test_ac_4_ac_7_group_views(client, group, view):
+    assert "Create Group" in client.get("/groups?view=create").text
+    page = client.get("/groups", params={"view": view}).text
+    if view == "mine":
+        assert GROUP["name"] in page and "Owner" in page
+        assert "Query Club" not in page
+        assert "No upcoming sessions" in page
+    else:
+        assert GROUP["name"] not in page
+        assert "Query Club" in page and "Join Group" in page
+
+
+@pytest.mark.parametrize("path", ["/groups"], ids=["AC-12 member-only upcoming sessions"])
+def test_ac_12_upcoming(client, group, path):
+    for year in (2000, 2095, 2090):
+        data = dict(SESSION, topic=f"Revision {year}", starts_at=f"{year}-03-01T10:00")
+        assert client.post(group + "/sessions", data=data).status_code == 200
+    assert "Past sessions" in client.get(group).text
+    assert "Revision 2000" not in client.get(path).text
+    login(client, "peer@example.org")
+    assert "Revision" not in client.get(path).text
+    client.post(group + "/join")
+    page = client.get(path).text
+    assert "Member" in page and "Revision 2000" not in page
+    assert page.index("Revision 2090") < page.index("Revision 2095")
+    assert group + "#session-" in page
+    assert "Revision" not in client.get("/groups?view=discover").text

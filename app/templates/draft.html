@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% from "forms.html" import schedule_form %}
+{% set active = 'mine' %}
 {% block title %}Review agenda{% endblock %}
 {% block content %}
-<a href="/groups/{{ group_id }}">Back to group</a>
-<h1>Review your agenda</h1>
-<p role="{{ 'alert' if fallback else 'status' }}">{{ 'Generation unavailable. A default agenda is shown. You can edit it or try again.' if fallback else 'Gemini suggestion' }} Review the editable agenda below. Nothing has been saved yet.</p>
-{{ schedule_form(group_id, details, agenda) }}
+<section class="narrow">
+  <a class="back" href="/groups/{{ group_id }}">{{ icon('back') }}Back to group</a>
+  <h1>Review your agenda</h1>
+  {% if fallback %}
+  <p role="alert"><strong>AI generation unavailable.</strong> A default agenda is shown. Edit it or try again. Nothing has been saved yet.</p>
+  {% else %}
+  <p role="status"><strong>Gemini suggestion ready.</strong> Edit the draft before scheduling. Nothing has been saved yet.</p>
+  {% endif %}
+  {{ schedule_form(group_id, details, agenda) }}
+</section>
 {% endblock %}

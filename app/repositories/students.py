@@ -2,7 +2,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, with_expression
 
-from app.models import LoginSession, Membership, StudyGroup, User
+from app.models import GoogleIdentity, LoginSession, Membership, StudyGroup, User
 
 
 def by_email(db: Session, email: str) -> User | None:
@@ -38,12 +38,17 @@ def revoke(db: Session, digest: str) -> None:
 
 
 def groups(db: Session, user_id: int) -> list[StudyGroup]:
-    owned = select(Membership).where(
-        Membership.group_id == StudyGroup.id,
-        Membership.user_id == user_id,
-        Membership.is_owner.is_(True),
-    ).exists()
-    query = select(StudyGroup).options(
-        joinedload(StudyGroup.course), with_expression(StudyGroup.viewer_is_owner, owned)
+    query = select(StudyGroup).outerjoin(
+        Membership, (Membership.group_id == StudyGroup.id) & (Membership.user_id == user_id)
+    ).options(
+        joinedload(StudyGroup.course),
+        with_expression(StudyGroup.viewer_is_member, Membership.user_id.is_not(None)),
+        with_expression(StudyGroup.viewer_is_owner, Membership.is_owner.is_(True)),
     ).order_by(StudyGroup.name)
     return list(db.scalars(query))
+
+
+def account_info(db: Session, user_id: int) -> tuple[str, bool]:
+    row = db.execute(select(User.email, GoogleIdentity.user_id.is_not(None))
+                     .outerjoin(GoogleIdentity).where(User.id == user_id)).one()
+    return row[0], row[1]

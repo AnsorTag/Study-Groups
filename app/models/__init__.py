@@ -39,6 +39,7 @@ class StudyGroup(Base):
     description: Mapped[str]
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"))
     course: Mapped[Course] = relationship()
+    viewer_is_member: Mapped[bool] = query_expression()
     viewer_is_owner: Mapped[bool] = query_expression()
 
 

@@ -1,20 +1,23 @@
 {% extends "base.html" %}
+{% set public = true %}
 {% set heading = "Create account" if register else "Sign in" %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
-<section>
+<section class="auth">
   <h1>{{ heading }}</h1>
+  <p>{{ 'Join classmates and plan your first study session.' if register else 'Find your groups and upcoming study sessions.' }}</p>
   {% if error %}<p role="alert">{{ error }}</p>
   {% elif request.query_params.get("registered") == "1" %}<p role="status">Account created. Sign in to view groups.</p>{% endif %}
-  <form method="post" action="{{ '/register' if register else '/login' }}">
+  <form class="stack" method="post" action="{{ '/register' if register else '/login' }}">
     <label>Email<input type="email" name="email" autocomplete="username" required></label>
     <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" required></label>
     <button>{{ heading }}</button>
   </form>
-  {% if register %}<a href="/login">Sign in instead</a>
-  {% else %}<a href="/register">Create an account</a>{% endif %}
   {% if request.app.state.google.enabled %}
-  <form method="post" action="/auth/google"><button>Continue with Google</button></form>
+    <p class="divider">or</p>
+    <form method="post" action="/auth/google"><button class="outline">Continue with Google</button></form>
   {% endif %}
+  <p class="switch">{% if register %}Already registered? <a href="/login">Sign in instead</a>
+  {% else %}New here? <a href="/register">Create an account</a>{% endif %}</p>
 </section>
 {% endblock %}

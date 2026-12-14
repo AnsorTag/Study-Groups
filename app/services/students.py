@@ -66,3 +66,7 @@ def require_user(db: Session, token: str | None) -> int:
 
 def list_groups(db: Session, token: str | None) -> list[StudyGroup]:
     return students.groups(db, require_user(db, token))
+
+
+def account_info(db: Session, token: str | None) -> tuple[str, bool]:
+    return students.account_info(db, require_user(db, token))

@@ -65,7 +65,8 @@ The frontend uses Jinja2 templates, HTML, CSS and minimal JavaScript.
 Screens:
 
 - Registration and sign-in.
-- Study group discovery and listing.
+- My Groups lists owned and joined groups with their upcoming sessions in UTC. Discover Groups lists groups available to join.
+- Account shows Google connection status and offers password-confirmed linking when available.
 - Group details and membership management.
 - Group creation and editing.
 - Study session creation and listing.
@@ -174,10 +175,10 @@ Slice 1 uses HTML forms. Registration redirects to sign-in. A protected request 
 
 Exercise 3 adds group creation, joining, editing, sessions and draft agendas. Group creation commits the owner membership together with the group. Seed groups remain ownerless and joinable. Only owners can edit, schedule or request an agenda. Members including owners can see sessions in chronological order. Session times are UTC. Durations range from 1 to 1440 minutes.
 
-Owners can open the schedule form from discovery or group details. Generating a draft needs only the topic and minutes. Start time and location are required to save the session. Suggestions must contain named activities with positive integer minutes totaling the requested duration. Missing configuration, provider errors or invalid output produce a labelled single-activity fallback. Owners can edit or replace the draft as free text before scheduling.
+Owners can open the schedule form from My Groups or group details. Generating a draft needs only the topic and minutes. Start time and location are required to save the session. Suggestions must contain named activities with positive integer minutes totaling the requested duration. Missing configuration, provider errors or invalid output produce a labelled single-activity fallback. Owners can edit or replace the draft as free text before scheduling.
 
 MCP supports the three tools listed above with a valid login session in `MCP_TOKEN`.
 
-Exercise 4 verifies the Google signature, issuer, audience, timestamps, nonce and verified email. A first Google login can create a user with a random, inaccessible local password hash. A known subject signs in to its existing user. A matching local email requires explicit linking from the groups page with the same session and address. The unique Google subject and user ID prevent replacing links. Google credentials and tokens are never stored in the database.
+Exercise 4 verifies the Google signature, issuer, audience, timestamps, nonce and verified email. A first Google login can create a user with a random, inaccessible local password hash. A known subject signs in to its existing user. A matching local email requires explicit linking from Account with the same session and address. The unique Google subject and user ID prevent replacing links. Google credentials and tokens are never stored in the database.
 
-Docker serves the web application and /health on PORT. Production requires PostgreSQL over TLS and an HTTPS public origin. Local PostgreSQL, mocked OAuth and browser evidence are described in [READINESS.md](READINESS.md). Hosted verification remains pending.
+Docker serves the web application and /health on PORT. Production requires PostgreSQL over TLS and an HTTPS public origin. Local PostgreSQL, mocked OAuth and browser evidence are described in [READINESS.md](READINESS.md). The [Render deployment](https://study-groups-7iu5.onrender.com) uses the Google callback `https://study-groups-7iu5.onrender.com/auth/google/callback`. See the readiness report for the scope of live verification.
