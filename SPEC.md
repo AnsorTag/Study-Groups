@@ -1,0 +1,165 @@
+# Study Groups
+
+## Project option
+
+Study groups.
+
+## Goals
+
+- Allow students to create accounts and sign in.
+- Allow students to discover, create and join study groups.
+- Allow group owners to manage groups and schedule study sessions.
+- Allow members to view upcoming study sessions.
+- Provide AI-assisted study agenda generation.
+- Expose selected application functionality through an authenticated MCP server.
+
+## Non-goals
+
+- Real-time messaging.
+- Email and push notifications.
+- File sharing.
+- Video conferencing.
+- Mobile applications.
+- University information system integration.
+- Advanced administration panels.
+- Payments.
+
+## Constraints
+
+- Python 3.12 and FastAPI for the backend.
+- SQLAlchemy for database access.
+- SQLite during local development and PostgreSQL in production.
+- REST API with appropriate HTTP status codes.
+- Jinja2, HTML, CSS and JavaScript for the frontend.
+- Business logic must be shared between HTTP routes and MCP tools.
+- Passwords must be securely hashed.
+- Secrets must be supplied through environment variables.
+- Application must be deployable using Docker and Render.
+- Tests must not depend on external AI services.
+
+## The model feature
+
+- Model: Google Gemini, text-to-text generation, accessed through a configurable model client.
+- Input: The course name, study topic and planned session duration.
+- Output: A structured, editable study agenda with suggested activities and time allocations.
+- When it fails: On timeout, rate limiting, malformed output or invalid time allocations, generate a deterministic default agenda. Users can also enter or edit agendas manually.
+
+## Auth
+
+- Local: Registration and sign-in using email and password. Passwords are securely hashed.
+- Provider: Google OAuth.
+- Linking: A verified Google account may be associated with an existing local account using the same verified email address through a secure account-linking flow. Duplicate accounts must not be created.
+
+## MCP tools
+
+| Tool | What it does | Who may call it |
+| --- | --- | --- |
+| list_groups | Lists study groups available for the authenticated student to discover. | Authenticated users |
+| join_group | Adds the authenticated student to an available study group. | Authenticated non-members |
+| list_sessions | Retrieves scheduled study sessions for a group the student belongs to. | Group members and owners |
+
+## UI
+
+The frontend uses Jinja2 templates, HTML, CSS and minimal JavaScript.
+
+Screens:
+
+- Registration and sign-in.
+- Study group discovery and listing.
+- Group details and membership management.
+- Group creation and editing.
+- Study session creation and listing.
+
+The interface must provide visible feedback for successful operations, validation failures and unauthorized actions.
+
+## Architecture
+
+HTTP routes and MCP tools call shared service functions. Services enforce business rules and authorization. Repositories handle database access.
+
+Proposed structure:
+
+- `app/routes/` — HTTP route handlers.
+- `app/services/` — business logic and authorization.
+- `app/repositories/` — database access.
+- `app/models/` — SQLAlchemy models.
+- `app/schemas/` — request and response schemas.
+- `app/templates/` — frontend templates.
+- `app/static/` — styles and JavaScript.
+- `app/integrations/` — external model integration.
+- `mcp-server/` — MCP entry point.
+- `tests/` — automated tests.
+
+Core entities:
+
+- User
+- Course
+- StudyGroup
+- Membership
+- StudySession
+
+Users and study groups have a many-to-many relationship through Membership.
+
+The implemented request trace and architectural deviation analysis will be added during Exercise 3.
+
+## Acceptance criteria
+
+- [AC-1] A visitor who registers with a valid email and password can sign in. One user record is created and the plaintext password is not stored.
+
+- [AC-2] A visitor who attempts to register with an existing email receives an error. No duplicate user record is created.
+
+- [AC-3] A user who submits an incorrect password cannot sign in and receives an authentication error.
+
+- [AC-4] An authenticated student can view existing study groups, including their name, course and description.
+
+- [AC-5] An unauthenticated visitor cannot access protected group functionality.
+
+- [AC-6] An authenticated student can create a study group with a valid name, course and description. A group record and an owner membership are created.
+
+- [AC-7] An authenticated student can join an existing group. A membership record is created.
+
+- [AC-8] A student cannot join the same group twice. No duplicate membership record is created.
+
+- [AC-9] A group owner can update the group's details. The changes are stored in the database.
+
+- [AC-10] A student who does not own a group cannot modify its details. The request is refused and the stored data remains unchanged.
+
+- [AC-11] A group owner can schedule a study session with a valid topic, date, duration and location. A session record is created.
+
+- [AC-12] A group member can view the group's scheduled sessions. A non-member cannot access those sessions.
+
+- [AC-13] A group owner can generate an editable study agenda through the model feature.
+
+- [AC-14] When the model fails or returns invalid data, the application provides a deterministic fallback agenda.
+
+- [AC-15] A user can sign in through Google OAuth. Securely linked local and Google identities refer to the same user record.
+
+- [AC-16] An authenticated MCP client can list groups, join groups and retrieve sessions through the same service functions used by HTTP routes.
+
+- [AC-17] An MCP client without valid authentication cannot access protected application data.
+
+- [AC-18] Authorization and membership restrictions apply equally to HTTP requests and MCP tool calls.
+
+## Slice 1: sign-in and group list
+
+Implement AC-1 through AC-5.
+
+The first slice includes local registration, local sign-in, session authentication, database initialization and a protected group listing screen.
+
+Use seeded study groups to demonstrate the listing before group creation is implemented.
+
+Do not implement Google OAuth, group management, study sessions, the model feature or project-specific MCP tools during this slice.
+
+## Traceability
+
+| Criterion | Test |
+| --- | --- |
+| AC-1 | `test_ac_1_register`, `test_ac_1_invalid` |
+| AC-2 | `test_ac_2_duplicate` |
+| AC-3 | `test_ac_3_rejected` |
+| AC-4 | `test_ac_4_listing` |
+| AC-5 | `test_ac_5_protected`, `test_ac_5_session_ends` |
+| AC-6–AC-18 | Planned for later slices. |
+
+## Spec vs result
+
+Slice 1 uses HTML forms. Registration redirects to sign-in. A protected request without a valid session returns the sign-in form with HTTP 401. Sessions expire after 24 hours and sign-out revokes them immediately. The listing starts with two seeded groups.

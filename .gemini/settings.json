@@ -1,0 +1,12 @@
+{
+  "context": {
+    "fileName": ["AGENTS.md"]
+  },
+  "mcpServers": {
+    "my-project": {
+      "command": "python3",
+      "args": ["mcp-server/server.py"],
+      "env": { "MCP_TOKEN": "$MCP_TOKEN" }
+    }
+  }
+}

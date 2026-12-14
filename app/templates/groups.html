@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Discover groups{% endblock %}
+{% block actions %}<form method="post" action="/logout"><button>Sign out</button></form>{% endblock %}
+{% block content %}
+<h1>Discover groups</h1>
+<div>
+  {% for group in groups %}
+  <article>
+    <strong>{{ group.course.name }}</strong>
+    <h2>{{ group.name }}</h2>
+    <p>{{ group.description }}</p>
+  </article>
+  {% else %}
+  <p>No study groups are available yet. Check back later for groups in your courses.</p>
+  {% endfor %}
+</div>
+{% endblock %}

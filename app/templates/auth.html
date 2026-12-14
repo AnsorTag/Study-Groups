@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% set heading = "Create account" if register else "Sign in" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section>
+  <h1>{{ heading }}</h1>
+  {% if error %}<p role="alert">{{ error }}</p>
+  {% elif request.query_params.get("registered") == "1" %}<p role="status">Account created. Sign in to view groups.</p>{% endif %}
+  <form method="post" action="{{ '/register' if register else '/login' }}">
+    <label>Email<input type="email" name="email" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" required></label>
+    <button>{{ heading }}</button>
+  </form>
+  {% if register %}<a href="/login">Sign in instead</a>
+  {% else %}<a href="/register">Create an account</a>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{
+  "name": "study-groups",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node mcp-server/check.mjs -- npm run --silent mcp",
+    "mcp": "python3 mcp-server/server.py"
+  }
+}
