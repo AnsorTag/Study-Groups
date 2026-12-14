@@ -53,7 +53,13 @@ def sign_out(db: Session, token: str) -> None:
     students.revoke(db, digest(token))
 
 
-def list_groups(db: Session, token: str | None) -> list[StudyGroup]:
-    if not token or students.session_user(db, digest(token), int(time.time())) is None:
+def require_user(db: Session, token: str | None) -> int:
+    user = students.session_user(db, digest(token), int(time.time())) if token else None
+    if user is None:
         raise AuthenticationRequired
+    return user.id
+
+
+def list_groups(db: Session, token: str | None) -> list[StudyGroup]:
+    require_user(db, token)
     return students.groups(db)

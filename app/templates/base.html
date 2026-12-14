@@ -11,7 +11,7 @@
   <main>{% block content %}{% endblock %}</main>
   <script>
     document.addEventListener('submit', event => {
-      event.target.querySelector('button').textContent = 'Please wait…';
+      if (event.submitter) event.submitter.textContent = 'Please wait…';
     });
   </script>
 </body>

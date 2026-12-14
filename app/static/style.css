@@ -25,3 +25,8 @@ button { color: white; background: var(--accent); cursor: pointer; padding-inlin
 a { display: block; text-align: center; margin-top: var(--gap); }
 :focus-visible { outline: 3px solid #245dd3; outline-offset: 3px; }
 [role=alert] { color: #a32025; }
+details, article { margin-bottom: var(--gap); }
+details { padding: var(--gap); background: white; border-radius: var(--small); }
+summary { cursor: pointer; min-height: 44px; color: var(--accent); font-weight: bold; }
+textarea { display: block; width: 100%; padding: var(--small); font: inherit; }
+.agenda { white-space: pre-wrap; }

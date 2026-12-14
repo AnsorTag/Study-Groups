@@ -76,7 +76,7 @@ The interface must provide visible feedback for successful operations, validatio
 
 HTTP routes and MCP tools call shared service functions. Services enforce business rules and authorization. Repositories handle database access.
 
-Proposed structure:
+Implemented structure
 
 - `app/routes/` — HTTP route handlers.
 - `app/services/` — business logic and authorization.
@@ -99,7 +99,9 @@ Core entities:
 
 Users and study groups have a many-to-many relationship through Membership.
 
-The implemented request trace and architectural deviation analysis will be added during Exercise 3.
+For a join, `POST /groups/{group_id}/join` calls `web.join_group`. The MCP server dispatches the same operation through `app.services.tools.call`. Both reach `app.services.groups.join_group`, which resolves the login through `students.require_user`, checks that the group exists and calls `app.repositories.groups.join`. The membership primary key protects against concurrent duplicate joins. A duplicate becomes HTTP 409 or an MCP tool error.
+
+HTTP uses a request-scoped database session. MCP opens a session for each tool invocation and converts the service result to JSON before closing it. The web interface uses HTML form posts and redirects for writes. Only the web startup initializes the shared database. The additive v001 migration uses SQLAlchemy table creation with existence checks. It does not support column alterations or downgrades.
 
 ## Acceptance criteria
 
@@ -158,8 +160,19 @@ Do not implement Google OAuth, group management, study sessions, the model featu
 | AC-3 | `test_ac_3_rejected` |
 | AC-4 | `test_ac_4_listing` |
 | AC-5 | `test_ac_5_protected`, `test_ac_5_session_ends` |
-| AC-6–AC-18 | Planned for later slices. |
+| AC-6, AC-9 | `test_ac_6_ac_9_owner`, `test_ac_6_upgrade` |
+| AC-7, AC-8, AC-10, AC-11, AC-12 | `test_ac_7_ac_8_ac_10_ac_11_ac_12_membership` |
+| AC-13, AC-14 | `test_ac_13_ac_14_draft`, `test_ac_13_ac_14_transport`, `test_ac_14_fallback` |
+| AC-15 | Deferred to Exercise 4. `test_ac_15_local_identity` checks only local duplicate and forged identity safeguards. Google login and linking remain untested. |
+| AC-16, AC-18 | `test_ac_16_ac_18_tools`, `test_ac_16_stdio` |
+| AC-17 | `test_ac_17_token` |
 
 ## Spec vs result
 
 Slice 1 uses HTML forms. Registration redirects to sign-in. A protected request without a valid session returns the sign-in form with HTTP 401. Sessions expire after 24 hours and sign-out revokes them immediately. The listing starts with two seeded groups.
+
+Exercise 3 adds group creation, joining, editing, sessions and draft agendas. Group creation commits the owner membership together with the group. Seed groups remain ownerless and joinable. Only owners can edit, schedule or request an agenda. Members including owners can see sessions in chronological order. Session times are UTC. Durations range from 1 to 1440 minutes.
+
+Generating a draft is a separate action from scheduling. Suggestions must contain named activities with positive integer minutes totaling the requested duration. Missing configuration, provider errors or invalid output produce a labelled single-activity fallback. Owners can edit or replace the draft as free text before scheduling.
+
+MCP supports the three tools listed above with a valid login session in `MCP_TOKEN`. Google OAuth and secure linking are reserved for Exercise 4.

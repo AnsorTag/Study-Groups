@@ -6,7 +6,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from app.schemas import Credentials
+from app.schemas import Credentials, GroupDetails, SessionDetails
+from app.services import groups as group_service
 from app.services import students
 
 router = APIRouter(default_response_class=HTMLResponse)
@@ -32,6 +33,8 @@ def auth_page(request: Request, error: str = "", status: int = 200):
 
 
 async def invalid_form(request: Request, exc: RequestValidationError):
+    if request.url.path.startswith("/groups"):
+        return error_page(request, "Check the required fields, date and duration (1–1440 minutes).", 422)
     return auth_page(request, "Enter a valid email address and a password.", 422)
 
 
@@ -86,3 +89,73 @@ def groups(request: Request, db: Database, session: Token = None):
         return auth_page(request, "Sign in to view study groups.", 401)
     return templates.TemplateResponse(request, "groups.html", {"groups": items},
                                       headers={"Cache-Control": "no-store"})
+
+
+def error_page(request: Request, message: str, status: int):
+    return templates.TemplateResponse(request, "error.html", {"error": message}, status_code=status)
+
+
+async def group_error(request: Request, exc: group_service.GroupError):
+    codes = {group_service.UnknownGroup: 404, group_service.Forbidden: 403,
+             group_service.AlreadyJoined: 409}
+    return error_page(request, str(exc), codes[type(exc)])
+
+
+async def unauthorized(request: Request, exc: students.AuthenticationRequired):
+    return auth_page(request, "Sign in to view study groups.", 401)
+
+
+GroupForm = Annotated[GroupDetails, Form()]
+SessionForm = Annotated[SessionDetails, Form()]
+
+
+@router.post("/groups")
+def create_group(db: Database, details: GroupForm, session: Token = None):
+    item = group_service.create_group(db, session, details)
+    return RedirectResponse(f"/groups/{item.id}", 303)
+
+
+@router.get("/groups/{group_id}")
+def group_page(request: Request, db: Database, group_id: int, session: Token = None):
+    item, member = group_service.group_details(db, session, group_id)
+    sessions = group_service.list_sessions(db, session, group_id) if member else []
+    return templates.TemplateResponse(request, "group.html", {
+        "group": item, "member": member, "sessions": sessions,
+    }, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/groups/{group_id}/join")
+def join_group(db: Database, group_id: int, session: Token = None):
+    group_service.join_group(db, session, group_id)
+    return RedirectResponse(f"/groups/{group_id}", 303)
+
+
+@router.post("/groups/{group_id}/edit")
+def edit_group(db: Database, group_id: int, details: GroupForm, session: Token = None):
+    group_service.edit_group(db, session, group_id, details)
+    return RedirectResponse(f"/groups/{group_id}", 303)
+
+
+@router.get("/groups/{group_id}/sessions")
+def list_sessions(request: Request, db: Database, group_id: int, session: Token = None):
+    items = group_service.list_sessions(db, session, group_id)
+    return templates.TemplateResponse(request, "sessions.html", {
+        "sessions": items, "group_id": group_id,
+    }, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/groups/{group_id}/sessions")
+def schedule(db: Database, group_id: int, details: SessionForm, session: Token = None):
+    group_service.schedule(db, session, group_id, details)
+    return RedirectResponse(f"/groups/{group_id}", 303)
+
+
+@router.post("/groups/{group_id}/agenda")
+def draft(request: Request, db: Database, group_id: int, details: SessionForm, session: Token = None):
+    agenda, fallback = group_service.generate_agenda(
+        db, session, group_id, details, request.app.state.model_client
+    )
+    return templates.TemplateResponse(request, "draft.html", {
+        "group_id": group_id, "details": details, "agenda": agenda.editable_text(),
+        "fallback": fallback,
+    }, headers={"Cache-Control": "no-store"})

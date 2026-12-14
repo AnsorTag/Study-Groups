@@ -13,7 +13,8 @@ See `SPEC.md` for goals, non-goals and acceptance criteria.
 - Install: `pip install -r requirements.txt`
 - Run: `python -m uvicorn app.main:app --host 0.0.0.0 --port 8000`
 - Test: `python -m pytest`
-- Coverage: `python -m pytest --cov=app --cov-report=term-missing`
+- Service coverage: `python -m pytest --cov=app/services --cov-branch --cov-report=term-missing --cov-fail-under=100`
+- Overall coverage: `python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80`
 - MCP server: `npm run --silent mcp`
 
 Keep these commands synchronized with the implementation.
@@ -67,7 +68,7 @@ An MCP tool must never bypass the service layer.
 - The `MCP_TOKEN` identifies an authenticated user.
 - MCP tools enforce exactly the same authorization rules as HTTP routes.
 - Adding a tool means adding a row to the table in `SPEC.md` too.
-- Project-specific tools are introduced during Exercise 3.
+- The three project tools use the same expiring sessions as HTTP. Start the web app once before calling them.
 
 ## Tests and coverage
 

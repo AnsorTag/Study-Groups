@@ -1,0 +1,10 @@
+<h2>Study sessions</h2>
+{% for item in sessions %}
+<article>
+  <h3>{{ item.topic }}</h3>
+  <p>{{ item.starts_at.strftime('%Y-%m-%d %H:%M') }} UTC · {{ item.duration }} min · {{ item.location }}</p>
+  <p class="agenda">{{ item.agenda }}</p>
+</article>
+{% else %}
+<p>No sessions scheduled yet.</p>
+{% endfor %}

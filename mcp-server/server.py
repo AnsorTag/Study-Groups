@@ -1,3 +1,4 @@
+import os
 import sys
 import json
 from pathlib import Path
@@ -39,6 +40,46 @@ tools = [
     }
 ]
 
+# Keep the lecture protocol usable without importing the web dependencies.
+sys.path.insert(0, str(path.resolve().parents[1]))
+project_tools = {
+    "list_groups": "Discover available study groups and their numeric identifiers.",
+    "join_group": "Join a study group using its numeric group_id.",
+    "list_sessions": "List scheduled sessions for a study group you belong to.",
+}
+for name, description in project_tools.items():
+    properties = {} if name == "list_groups" else {"group_id": {"type": "integer", "minimum": 1, "maximum": 2147483647}}
+    tools.append({"name": name, "description": description, "inputSchema": {
+        "type": "object", "properties": properties, "required": list(properties),
+        "additionalProperties": False,
+    }})
+
+
+def project_call(name, args):
+    from app.services.groups import GroupError
+    from app.services.students import AuthenticationRequired
+    from app.services.tools import call
+
+    try:
+        group_id = args.get("group_id") if isinstance(args, dict) else None
+        if name == "list_groups":
+            if args != {}:
+                raise ValueError
+        elif type(group_id) is not int or not 1 <= group_id <= 2147483647 or len(args) != 1:
+            raise ValueError
+        data = call(name, os.getenv("MCP_TOKEN"), group_id)
+        return {"content": [{"type": "text", "text": json.dumps(data)}], "isError": False}
+    except ValueError:
+        message = "Invalid tool arguments."
+    except AuthenticationRequired:
+        message = "Sign in with a valid MCP_TOKEN."
+    except GroupError as exc:
+        message = str(exc)
+    except Exception:
+        message = "Study Groups is unavailable."
+    return {"content": [{"type": "text", "text": message}], "isError": True}
+
+
 def handle(msg):
     method = msg.get("method")
 
@@ -73,7 +114,9 @@ def handle(msg):
 
     elif method == "tools/call":
         name = msg["params"]["name"]
-        args = msg["params"]["arguments"]
+        args = msg["params"].get("arguments", {})
+        if name in project_tools:
+            return {"jsonrpc": "2.0", "id": msg["id"], "result": project_call(name, args)}
 
         if name == "find_lecture":
             number = args["number"]
@@ -167,12 +210,8 @@ def send(reply):
     print(json.dumps(reply), flush=True)
 
 
-
-for i in sys.stdin:
-    msg = json.loads(i)
-    print(i, file=sys.stderr)
-
-    reply = handle(msg)
-
-    if reply is not None:
-        send(reply)
+if __name__ == "__main__":
+    for line in sys.stdin:
+        reply = handle(json.loads(line))
+        if reply is not None:
+            send(reply)

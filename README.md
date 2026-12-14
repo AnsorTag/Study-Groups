@@ -52,7 +52,7 @@ in at Exercise 4. The self-checks read both.
 Each exercise ships a self-check you run from the repository root:
 
 ```bash
-node mcp-server/check.mjs -- node mcp-server/server.js   # exercise 1
+node mcp-server/check.mjs -- npm run --silent mcp   # exercise 1
 node checks/ex2.mjs                                       # exercise 2
 node checks/ex3.mjs                                       # exercise 3
 node checks/ex4.mjs https://your-app.onrender.com         # exercise 4, URL optional
@@ -69,3 +69,20 @@ When an exercise is done, commit and push, so your work is on GitHub and CI has 
 ## Save your free quota
 
 Stop the codespace when you finish (**Code → Codespaces → … → Stop codespace**) and delete codespaces you no longer need.
+
+## Study Groups local workflow
+
+From the repository root, use Python 3.12 and run the following commands.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Register and sign in at http://localhost:8000. Create a group to get owner controls. Open it to schedule a session in UTC. Use a second account to join and see the session. The seeded groups are available for discovery and joining.
+
+Generating an agenda is optional. The application uses a local fallback without a key. Configure GEMINI_API_KEY and optionally GEMINI_MODEL in the server environment to enable Gemini. Generating sends the course, topic and duration with an eight-second HTTP timeout. Review the draft before scheduling. See [MCP instructions](mcp-server/README.md) for tool authentication.
+
+Use the commands in [AGENTS.md](AGENTS.md) for tests and coverage. Run `npm test` for MCP conformance and `node checks/ex2.mjs` and `node checks/ex3.mjs` for coursework checks. The Exercise 3 checker runs the npm script, so run Python tests separately.

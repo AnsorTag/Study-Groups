@@ -20,3 +20,18 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Went wrong — The checker treated slice prose as criteria. The initial pytest run stalled in TestClient startup.
 - Changed by hand — No manual edits reported during the takeover.
 - Results — Outside the socket-restricted sandbox, 13 tests passed with 100% service coverage and 98.44% overall coverage. Exercise 2 passed 32 of 32 checks.
+
+## 2026-12-14 · CI and Exercise 3
+- Goal — Correct the Python CI commands and coverage gates before continuing feature work.
+- Plan — Verify the existing suite, implement storage and agenda validation, then connect the approved permissions and interfaces.
+- Correction — The npm test script repeats the MCP checker. CI now runs that checker in its dedicated job and measures the Python application separately.
+- Checkpoints — The original 13 tests passed with all eight service branches covered and 98.44% overall line coverage.
+- Went wrong — Sandboxed Node subprocesses could not read Git history. Rechecking outside the sandbox confirmed the commit history.
+
+## 2026-12-14 · Exercise 3 web and MCP integration
+- Goal — Finish AC-6 through AC-14 and AC-16 through AC-18. Reserve Google OAuth and linking for Exercise 4.
+- Plan — Share session validation and permissions across the two interfaces, add owner and member pages, validate drafts, then verify both interfaces against temporary databases.
+- Delegated — Codex implemented service checks, forms, MCP tools, documentation and tests with fake Gemini responses.
+- Correction — The checker missed a package-level service import. The MCP dispatcher now imports the service function directly. The original protocol handler and lecture tools remain in place.
+- Scope — The AC-15 local test checks that client-supplied identity claims cannot bypass local authentication. OAuth sign-in and linking remain outstanding.
+- Verification — 38 Python tests passed. Services covered 107 statements and 22 branches with no misses. Overall coverage was 99.29%. MCP conformance passed 12/12, Exercise 2 passed 32/32 and Exercise 3 passed 18/18. SQLite and fake Gemini responses were used.

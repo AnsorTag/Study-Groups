@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "forms.html" import group_form, schedule_form %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block actions %}<a href="/groups">All groups</a>{% endblock %}
+{% block content %}
+<h1>{{ group.name }}</h1>
+<strong>{{ group.course.name }}</strong>
+<p>{{ group.description }}</p>
+{% if member %}
+  <p>You're {{ 'the owner' if member.is_owner else 'a member' }}.</p>
+  {% if member.is_owner %}
+    <details><summary>Edit group</summary>{{ group_form(group) }}</details>
+    <details><summary>Schedule a session</summary>{{ schedule_form(group.id) }}</details>
+  {% endif %}
+  {% include "session_list.html" %}
+{% else %}
+  <form method="post" action="/groups/{{ group.id }}/join"><button>Join group</button></form>
+{% endif %}
+{% endblock %}

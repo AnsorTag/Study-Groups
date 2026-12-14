@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "forms.html" import schedule_form %}
+{% block title %}Review agenda{% endblock %}
+{% block content %}
+<a href="/groups/{{ group_id }}">Back to group</a>
+<h1>Review your draft</h1>
+<p role="status">{{ 'Generation unavailable. A default agenda is shown.' if fallback else 'Gemini suggestion' }} Edit before scheduling. Nothing has been saved yet.</p>
+{{ schedule_form(group_id, details, agenda) }}
+{% endblock %}

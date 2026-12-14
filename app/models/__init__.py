@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -37,3 +39,23 @@ class StudyGroup(Base):
     description: Mapped[str]
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"))
     course: Mapped[Course] = relationship()
+
+
+class Membership(Base):
+    __tablename__ = "memberships"
+
+    group_id: Mapped[int] = mapped_column(ForeignKey("study_groups.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    is_owner: Mapped[bool] = mapped_column(default=False)
+
+
+class StudySession(Base):
+    __tablename__ = "study_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("study_groups.id"))
+    topic: Mapped[str]
+    starts_at: Mapped[datetime]
+    duration: Mapped[int]
+    location: Mapped[str]
+    agenda: Mapped[str] = mapped_column(default="")

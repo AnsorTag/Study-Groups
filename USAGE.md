@@ -5,5 +5,7 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | Date | Tool | Input tokens | Output tokens | Credits (if no tokens) | List-price cost |
 |---|---|---|---|---|---|
 | 2026-12-13 | Codex (Slice 1) | unavailable | unavailable | | |
+| 2026-12-14 | Codex (CI and Exercise 3) | unavailable | unavailable | | |
+| 2026-12-14 | Codex (Exercise 3 integration) | unavailable | unavailable | | |
 
-This session did not expose token counts or credits, so no cost estimate is available.
+These sessions did not expose token counts or credits, so no cost estimate is available.

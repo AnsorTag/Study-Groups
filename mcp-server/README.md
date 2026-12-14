@@ -146,3 +146,22 @@ KeyboardInterrupt
 
 ## The description experiment
 <!-- Three sentences: what you changed in the description, whether the model chose the tool differently, and why you think so. -->
+
+## Exercise 3 study group tools
+
+Start the web application once to initialize the database. Use the same working directory, Python environment and DATABASE_URL for both processes. For a local test, sign in with a dedicated test account and supply the resulting session cookie value to the MCP process through its private environment. The following Bash command reads it without echoing or placing it in shell history.
+
+```bash
+source .venv/bin/activate
+read -rs -p 'Test account session token: ' MCP_TOKEN
+MCP_TOKEN="$MCP_TOKEN" npm run --silent mcp
+unset MCP_TOKEN
+```
+
+Treat this as a bearer credential. Keep it out of tool arguments, chat, logs and committed configuration. The session expires after 24 hours. Signing out of that session revokes access.
+
+- `list_groups` takes an empty object and returns group IDs, names, courses and descriptions.
+- `join_group` takes a positive integer `group_id` and rejects duplicate membership.
+- `list_sessions` takes the same argument. Only group members and owners can read sessions.
+
+Tool failures set `isError`. The original lecture tools remain available without authentication.

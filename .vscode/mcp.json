@@ -3,8 +3,9 @@
   "servers": {
     "my-project": {
       "type": "stdio",
-      "command": "node",
-      "args": ["mcp-server/server.js"],
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["mcp-server/server.py"],
+      "cwd": "${workspaceFolder}",
       "env": { "MCP_TOKEN": "${env:MCP_TOKEN}" }
     }
   }

@@ -1,0 +1,21 @@
+{% macro group_form(group=none) %}
+<form action="/groups{% if group %}/{{ group.id }}/edit{% endif %}" method="post">
+  <label>Group name<input name="name" value="{{ group.name if group else '' }}" required></label>
+  <label>Course<input name="course" value="{{ group.course.name if group else '' }}" required></label>
+  <label>Description<textarea name="description" required>{{ group.description if group else '' }}</textarea></label>
+  <button>{{ 'Save changes' if group else 'Create group' }}</button>
+</form>
+{% endmacro %}
+
+{% macro schedule_form(group_id, details=none, agenda='') %}
+<form action="/groups/{{ group_id }}/sessions" method="post">
+  <label>Topic<input name="topic" maxlength="300" required value="{{ details.topic if details else '' }}"></label>
+  <label>Start (UTC)<input type="datetime-local" name="starts_at" required value="{{ details.starts_at.isoformat('T', 'minutes') if details else '' }}"></label>
+  <label>Minutes<input type="number" name="duration" required min="1" max="1440" value="{{ details.duration if details else 60 }}"></label>
+  <label>Location<input name="location" required value="{{ details.location if details else '' }}"></label>
+  <label>Agenda (optional)<textarea name="agenda" rows="5">{{ agenda }}</textarea></label>
+  <button>Schedule session</button>
+  <small>Generating a suggestion sends the course, topic and duration to Google Gemini when configured. It replaces the draft.</small>
+  <button formaction="/groups/{{ group_id }}/agenda">Generate agenda suggestion</button>
+</form>
+{% endmacro %}
