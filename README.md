@@ -68,6 +68,10 @@ When an exercise is done, commit and push, so your work is on GitHub and CI has 
 
 Stop the codespace when you finish (**Code → Codespaces → … → Stop codespace**) and delete codespaces you no longer need.
 
+## Study Groups development process
+
+The student wrote the Exercise 1 MCP protocol by hand with AI tutoring. When the course-recommended Gemini CLI reached its daily quota during Exercise 2, the student switched to OpenAI Codex CLI through an existing ChatGPT subscription. Google Gemini remains the application's optional agenda provider. See the [development history](AGENT_LOG.md) and [usage records](USAGE.md).
+
 ## Study Groups local workflow
 
 From the repository root, use Python 3.12 and run the following commands.

@@ -13,6 +13,14 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 
 -->
 
+## Exercises 1 and 2 · Development background
+
+This retrospective records the student's account of the early work. In Exercise 1, the student wrote the Python MCP protocol implementation by hand with AI tutoring assistance. The later Study Groups tools extended that protocol.
+
+The student initially followed the course recommendation to use Gemini CLI. During Exercise 2, Gemini CLI created the MCP start script in `package.json` and then exhausted its daily quota before the application was complete. OpenAI Codex CLI was available through the student's existing ChatGPT subscription. Switching agents allowed work to continue without waiting for the quota to reset.
+
+Codex CLI became the primary agent for implementation, debugging, testing, deployment preparation and security evaluation. The entries below record the work and verification at each stage.
+
 ## 2026-12-13 · Exercise 2 takeover
 - Goal — Complete local sign-in and the protected study group list for AC-1 through AC-5.
 - Delegated — Codex implemented the FastAPI routes, services, repositories, templates and tests.
@@ -76,3 +84,7 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Moved initial table creation to v000 without changing v001 or v002. Added a SQLite baseline regression and compared all rows across repeat startup in temporary PostgreSQL 16.
 - Explained the Gemini choice and request contents in SPEC.md. Verified 23 browser checkpoints at three widths and corrected the native date/time focus outline. See docs/UI.md for scope.
 - Local runs passed 81 Python tests, 100% service coverage including branches, 98.57% overall coverage and 12 MCP checks. No production deployment or change to peer review, historical CI evidence or personal defence notes.
+
+## 2026-12-14 · Development history clarification
+
+- Recorded the student's account of Exercise 1 authorship and the Exercise 2 agent switch. Preserved prior results and marked missing usage measurements as unavailable.
